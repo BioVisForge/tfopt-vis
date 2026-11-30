@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check for the app
+        id: app
+        run: |
+          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v5
+        if: steps.app.outputs.present == 'true'
+        with: { node-version: "lts/*", cache: "npm" }
+      - if: steps.app.outputs.present == 'true'
+        run: npm ci && npm test --if-present && npm run build
+      - if: steps.app.outputs.present != 'true'
+        run: echo "No app yet (scaffold only)."

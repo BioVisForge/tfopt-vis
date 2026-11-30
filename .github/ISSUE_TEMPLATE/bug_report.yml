@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in tfopt-vis does not work as expected
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting. Please do not attach bundles with unpublished data."
+  - type: input
+    id: version
+    attributes: { label: "tfopt-vis version or commit", placeholder: "e.g. v0.1.0 or a1b2c3d" }
+    validations: { required: true }
+  - type: input
+    id: producer
+    attributes: { label: "TFOpt version and bundle_schema", placeholder: "e.g. TFOpt 0.11.0, bundle_schema 1.0" }
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: "Browser and OS", placeholder: "e.g. Firefox 140 on Fedora 43" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: "Steps to reproduce", placeholder: "1. Open bundle ...\n2. Go to ...\n3. See error" }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "Expected behaviour" }
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes: { label: "Actual behaviour, console errors, screenshots" }
+    validations: { required: true }

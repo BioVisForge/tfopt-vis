@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussion
+    url: https://github.com/BioVisForge/tfopt-vis/discussions
+    about: Ask questions and share ideas here.
+  - name: Problems producing bundles (TFOpt)
+    url: https://github.com/bibymaths/TFOpt/issues
+    about: Report issues with TFOpt itself in its repository.
+  - name: Security vulnerability
+    url: https://github.com/BioVisForge/tfopt-vis/security/advisories/new
+    about: Report privately, never in a public issue.
