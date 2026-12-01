@@ -163,6 +163,6 @@ Status: **open** → **done (PR #n)**.
 | `diag-reconstruction` | B18 | open |
 | `diag-negative` | B19 | open |
 | `diag-other` | — (tables of a newer minor) | open |
-| Overview | D1, D2, D3 | done (PR #3, facts in PR #4) |
+| Overview | D1, D2, D3 | done (PR #3, facts in PR #10) |
 | Compare | B22 | open |
 | What-if | B23 | open |

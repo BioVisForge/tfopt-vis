@@ -216,7 +216,7 @@ TFOpt release tag), tests, single file, GitHub release (`tfopt-vis-<version>.htm
 ## 6. PR plan
 
 1. Architecture (#3, merged).
-2. Loader, contract and fixtures; this memo and the plotting audit.
+2. Loader, contract and fixtures; this memo and the plotting audit (#10).
 3. Engine and parity (`resim/`, `tests/parity`, `tests/reference`).
 4. Inputs, fit, diagnostics.
 5. TF activities, α / β weights.
@@ -239,7 +239,7 @@ Every cross-cutting feature of kinopt-vis v0.2.0, implemented the same way. Stat
 
 | # | Feature | kinopt-vis implementation | tfopt-vis status |
 |---|---|---|---|
-| 1 | Panel registry with availability from bundle contents | `panels/registry.ts`, `types.ts`, `availability.ts` | done (PR #3), panels from PR #6 |
+| 1 | Panel registry with availability from bundle contents | `panels/registry.ts`, `types.ts`, `availability.ts` | done (PR #3), panels planned |
 | 2 | Panel card: title, ⋯ menu, View data, deep link, notes, loading | `panels/PanelCard.svelte`, `Loading.svelte`, `ui/RawRows.svelte` | done (PR #3) |
 | 3 | Sections by scientific question | `ui/state.svelte.ts`, `Sidebar`, `SectionView` | done (PR #3): 11 sections |
 | 4 | Global context bar and URL hash | `ui/ContextBar.svelte` | done (PR #3): target mRNA / TF |
@@ -251,9 +251,9 @@ Every cross-cutting feature of kinopt-vis v0.2.0, implemented the same way. Stat
 | 10 | Bundled font, no font request | `assets/fonts`, `export/fonts.ts` | done (PR #3) |
 | 11 | Open folder / zip / drop / several bundles | `ui/Opener.svelte`, `sources/*` | done (PR #3) |
 | 12 | Precompiled manifest validation (no eval) | `scripts/build-validators.mjs` | done (PR #3) |
-| 13 | sha256, sizes and table contract before opening; Open unverified | `model/bundle.ts` | done (PR #3), tested (PR #4) |
-| 14 | Parquet in a worker, null never 0 | `io/parquet.ts`, `workers/*` | done (PR #3), tested (PR #4) |
-| 15 | `.npy` reader | `io/npy.ts` | done (PR #3); array checked against its table (PR #4) |
+| 13 | sha256, sizes and table contract before opening; Open unverified | `model/bundle.ts` | done (PR #3), tested (PR #10) |
+| 14 | Parquet in a worker, null never 0 | `io/parquet.ts`, `workers/*` | done (PR #3), tested (PR #10) |
+| 15 | `.npy` reader | `io/npy.ts` | done (PR #3); array checked against its table (PR #10) |
 | 16 | Render queue, prefetch | `ui/renderQueue.ts` | done (PR #3) |
 | 17 | Fast canvas layers | `plot/fast/*` | done (PR #3), used by panels |
 | 18 | Pan/zoom, export current view | `plot/zoom/*` | done (PR #3), used by panels |
@@ -263,11 +263,11 @@ Every cross-cutting feature of kinopt-vis v0.2.0, implemented the same way. Stat
 | 22 | Accessibility (axe on every section, light + dark) | `tests/e2e/ui.spec.ts` | start page (PR #3); sections planned |
 | 23 | Perf spans | `perf/spans.ts` | done (PR #3) |
 | 24 | Single-file build, CSP, 2.5 MB budget | `vite.config.ts`, `index.html` | done (PR #3): 1.22 MB |
-| 25 | Pages build with demo bundles | `scripts/copy-demo.mjs`, `publish.yml` | build (PR #4); deploy on release |
+| 25 | Pages build with demo bundles | `scripts/copy-demo.mjs`, `publish.yml` | build (PR #10); deploy on release |
 | 26 | Unit and parity tests | `tests/unit`, `tests/parity`, `tests/reference` | unit (PR #3, #4); parity planned |
 | 27 | E2E Chromium + Firefox, file://, no network | `tests/e2e` | done (PR #3, #4) |
 | 28 | Lint, type check | `eslint.config.js`, `svelte-check` | done (PR #3) |
-| 29 | CI jobs + fixtures job | `.github/workflows/ci.yml` | done (PR #3); fixtures job PR #4 |
+| 29 | CI jobs + fixtures job | `.github/workflows/ci.yml` | done (PR #3); fixtures job PR #10 |
 | 30 | What-if in the browser | `resim/*`, `ui/WhatIf.svelte` | planned |
 | 31 | TikZ compile check of every panel | `tests/e2e/tikz.spec.ts`, `scripts/check-tikz.mjs` | stress figures (PR #3); panels planned |
 | 32 | Release workflow, NOTICE, CITATION, Zenodo | `publish.yml`, `scripts/check-release.mjs` | done (PR #3); release planned |
