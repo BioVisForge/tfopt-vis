@@ -70,6 +70,15 @@ Files (same path in both repositories):
   adapted  src/lib/panels/activity/Summary.svelte
   copied   src/lib/panels/availability.ts
   adapted  src/lib/panels/common.ts
+  adapted  src/lib/panels/control/Decomposition.svelte
+  adapted  src/lib/panels/control/Dominance.svelte
+  adapted  src/lib/panels/control/KoDist.svelte
+  adapted  src/lib/panels/control/KoMatrix.svelte
+  adapted  src/lib/panels/control/KoTop.svelte
+  copied   src/lib/panels/control/LoadBar.svelte
+  copied   src/lib/panels/control/LoadBreadth.svelte
+  copied   src/lib/panels/control/LoadPressure.svelte
+  adapted  src/lib/panels/control/Load.svelte
   adapted  src/lib/panels/diag/Constraints.svelte
   adapted  src/lib/panels/diag/KktMult.svelte
   adapted  src/lib/panels/diag/Kkt.svelte
@@ -87,10 +96,16 @@ Files (same path in both repositories):
   adapted  src/lib/panels/inputs/Degree.svelte
   adapted  src/lib/panels/inputs/Range.svelte
   renamed  src/lib/panels/Loading.svelte
+  adapted  src/lib/panels/network/Degree.svelte
   renamed  src/lib/panels/PanelCard.svelte
   adapted  src/lib/panels/registry.ts
   copied   src/lib/panels/shared/FastLines.svelte
   renamed  src/lib/panels/shared/Selection.svelte
+  adapted  src/lib/panels/starts/Convergence.svelte
+  adapted  src/lib/panels/starts/Dominance.svelte
+  adapted  src/lib/panels/starts/Kkt.svelte
+  adapted  src/lib/panels/starts/Rank.svelte
+  adapted  src/lib/panels/starts/Spread.svelte
   adapted  src/lib/panels/types.ts
   adapted  src/lib/panels/weights/AlphaMatrix.svelte
   adapted  src/lib/panels/weights/Beta.svelte
@@ -183,6 +198,7 @@ Files (same path in both repositories):
   copied   src/vite-env.d.ts
   copied   svelte.config.js
   adapted  tests/e2e/helpers.ts
+  adapted  tests/e2e/tikz.spec.ts
   adapted  tests/fixtures/compare_fixtures.py
   adapted  tests/fixtures/make_fixtures.py
   adapted  tests/fixtures/SOURCE.md
@@ -190,6 +206,7 @@ Files (same path in both repositories):
   adapted  tests/reference/compute_reference.py
   adapted  tests/reference/scenarios.json
   adapted  tests/requirements-fixtures.txt
+  adapted  tests/tikz/matrix.test.ts
   renamed  tests/tikz/stress.test.ts
   copied   tests/unit/arrows.test.ts
   adapted  tests/unit/bundle.test.ts
