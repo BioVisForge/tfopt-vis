@@ -4,6 +4,7 @@
  */
 import type { LoadedBundle } from '../model/bundle'
 import { bool, num, str } from '../transforms/table'
+import { checkParameterOrder, checkStartArray } from './starts'
 
 export interface OverviewFacts {
   objective: number | null
@@ -30,6 +31,10 @@ export interface OverviewFacts {
   knockouts: number | null
   /** TF-level base series per source (Beta sheet's Source column: protein, mrna, first_site; null = not recorded). */
   sources: Record<string, number>
+  /** manifest.parameter_order_sha256 matches the α / β tables (TFOpt's parameter labels). */
+  parameterOrderOk: boolean
+  /** arrays/multistart_params.npy against multistart_parameters (null when either is absent). */
+  startArray: { ok: boolean; message: string | null } | null
 }
 
 const passCount = (b: (boolean | null)[]) => ({ passed: b.filter((x) => x === true).length, total: b.length })
@@ -56,7 +61,7 @@ export async function overviewFacts(b: LoadedBundle): Promise<OverviewFacts> {
     objectiveLabel: obj?.label ?? null,
     sse: metric(/^sse$/i)?.v ?? null,
     rmse: metric(/^rmse$/i)?.v ?? null,
-    r2: metric(/^r-?squared|^r²|^r2$/i)?.v ?? null,
+    r2: metric(/^r-?squared$|^r²$|^r\^?2$/i)?.v ?? null,
     starts: ms.rows,
     startsConverged: bool(ms, 'success').filter((x) => x === true).length,
     startsAccepted: bool(ms, 'accepted').filter((x) => x === true).length,
@@ -79,5 +84,7 @@ export async function overviewFacts(b: LoadedBundle): Promise<OverviewFacts> {
     timePoints: new Set(num(est, 'time')).size,
     knockouts: b.tableEntry('knockout_effects')?.rows ?? null,
     sources,
+    parameterOrderOk: (await checkParameterOrder(b)).ok,
+    startArray: await checkStartArray(b),
   }
 }

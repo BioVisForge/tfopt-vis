@@ -61,6 +61,12 @@
       {#if facts.reconstruction}<div class="tile"><span class="k">Reconstruction</span><span class="v" class:good={facts.reconstruction.passed === facts.reconstruction.total} class:badv={facts.reconstruction.passed < facts.reconstruction.total}>{facts.reconstruction.passed}/{facts.reconstruction.total}</span><span class="s">targets where Estimated is reproduced</span></div>{/if}
     {/if}
   </div>
+  {#if facts && !facts.parameterOrderOk}
+    <p class="warn" data-testid="ov-param-order">The α / β tables are not in the order TFOpt recorded (manifest.parameter_order_sha256 does not match): per-start weights cannot be trusted to line up.</p>
+  {/if}
+  {#if facts?.startArray && !facts.startArray.ok}
+    <p class="warn" data-testid="ov-start-array">{facts.startArray.message}</p>
+  {/if}
   {#if facts?.selectedNotAccepted}
     <p class="warn" data-testid="ov-selected-not-accepted">The selected start ({m.selectedStart}) is not accepted (converged, feasible and KKT passed): no start was, so TFOpt kept the best feasible one. Treat this fit with care; see Starts & identifiability.</p>
   {/if}
