@@ -111,58 +111,58 @@ Status: **open** → **done (PR #n)**.
 
 | Panel | Audit ids | Status |
 |---|---|---|
-| `in-degree` | B20 | open |
-| `in-availability` | B21 | open |
-| `in-range` | — (kinopt-vis C21 counterpart) | open |
-| `fit-target` | P1, P2, N1, B1 | open |
-| `fit-gof` | F4 | open |
-| `fit-resid-diag` | F11, B2 | open |
-| `fit-resid-time` | F11, B2 | open |
-| `fit-resid-target` | B2 | open |
-| `fit-heatmap` | F3, B2 | open |
-| `fit-target-metrics` | F5 (replaced), B3 | open |
-| `fit-auc` | F19 | open |
-| `fit-frechet` | F5 (replaced), B3 | open |
-| `act-lines` | B4 | open |
-| `act-heatmap` | B4 | open |
-| `act-series` | B5 | open |
-| `act-alignment` | B6 | open |
-| `act-summary` | B7 | open |
-| `act-components` | B7 | open |
-| `w-alpha-matrix` | F1, B8 | open |
-| `w-alpha-target` | F1, B8 | open |
-| `w-vertex` | B8 | open |
-| `w-beta` | F2 | open |
-| `w-dist` | F7–F10 | open |
-| `w-bound-pressure` | F14 (data), B8 | open |
-| `ctl-decomposition` | B9 | open |
-| `ctl-edge` | B9 | open |
-| `ctl-dominance` | F15 | open |
-| `ctl-dominance-dist` | F15 | open |
-| `ctl-load` | F12 | open |
-| `ctl-breadth-load` | F13 | open |
-| `ctl-pressure-load` | F14 | open |
-| `ctl-act-supp` | F18 | open |
-| `ko-dist` | F17, B10 | open |
-| `ko-top` | B10 | open |
-| `ko-matrix` | B10 | open |
-| `ko-target` | B10 | open |
-| `ko-sensitivity` | F16 | open |
-| `net-graph` | F20–F22 | open |
-| `net-degree` | F22 (node size) | open |
-| `ms-rank` | P3, B11 | open |
-| `ms-convergence` | D3, B11 | open |
-| `ms-spread` | B12 | open |
-| `ms-beta-split` | B13 | open |
-| `ms-dominance` | B14 | open |
-| `ms-kkt` | B15 | open |
-| `diag-objective` | B16 | open |
-| `diag-constraints` | B17 | open |
-| `diag-kkt` | B17 | open |
-| `diag-kkt-mult` | B17 | open |
-| `diag-reconstruction` | B18 | open |
-| `diag-negative` | B19 | open |
-| `diag-other` | — (tables of a newer minor) | open |
+| `in-degree` | B20 | done (PR #12) |
+| `in-availability` | B21 | done (PR #12) |
+| `in-range` | — (kinopt-vis C21 counterpart) | done (PR #12) |
+| `fit-target` | P1, P2, N1, B1 | done (PR #12) |
+| `fit-gof` | F4 | done (PR #12) |
+| `fit-resid-diag` | F11, B2 | done (PR #12) |
+| `fit-resid-time` | F11, B2 | done (PR #12) |
+| `fit-resid-target` | B2 | done (PR #12) |
+| `fit-heatmap` | F3, B2 | done (PR #12) |
+| `fit-target-metrics` | F5 (replaced), B3 | done (PR #12) |
+| `fit-auc` | F19 | done (PR #12) |
+| `fit-frechet` | F5 (replaced), B3 | done (PR #12) |
+| `act-lines` | B4 | done (PR #13) |
+| `act-heatmap` | B4 | done (PR #13) |
+| `act-series` | B5 | done (PR #13) |
+| `act-alignment` | B6 | done (PR #13) |
+| `act-summary` | B7 | done (PR #13) |
+| `act-components` | B7 | done (PR #13) |
+| `w-alpha-matrix` | F1, B8 | done (PR #13) |
+| `w-alpha-target` | F1, B8 | done (PR #13) |
+| `w-vertex` | B8 | done (PR #13) |
+| `w-beta` | F2 | done (PR #13) |
+| `w-dist` | F7–F10 | done (PR #13) |
+| `w-bound-pressure` | F14 (data), B8 | done (PR #13) |
+| `ctl-decomposition` | B9 | done (PR #14) |
+| `ctl-edge` | B9 | done (PR #14) |
+| `ctl-dominance` | F15 | done (PR #14) |
+| `ctl-dominance-dist` | F15 | done (PR #14) |
+| `ctl-load` | F12 | done (PR #14) |
+| `ctl-breadth-load` | F13 | done (PR #14) |
+| `ctl-pressure-load` | F14 | done (PR #14) |
+| `ctl-act-supp` | F18 | done (PR #14) |
+| `ko-dist` | F17, B10 | done (PR #14) |
+| `ko-top` | B10 | done (PR #14) |
+| `ko-matrix` | B10 | done (PR #14) |
+| `ko-target` | B10 | done (PR #14) |
+| `ko-sensitivity` | F16 | done (PR #14) |
+| `net-graph` | F20–F22 | done (PR #14) |
+| `net-degree` | F22 (node size) | done (PR #14) |
+| `ms-rank` | P3, B11 | done (PR #14) |
+| `ms-convergence` | D3, B11 | done (PR #14) |
+| `ms-spread` | B12 | done (PR #14) |
+| `ms-beta-split` | B13 | done (PR #14) |
+| `ms-dominance` | B14 | done (PR #14) |
+| `ms-kkt` | B15 | done (PR #14) |
+| `diag-objective` | B16 | done (PR #12) |
+| `diag-constraints` | B17 | done (PR #12) |
+| `diag-kkt` | B17 | done (PR #12) |
+| `diag-kkt-mult` | B17 | done (PR #12) |
+| `diag-reconstruction` | B18 | done (PR #12) |
+| `diag-negative` | B19 | done (PR #12) |
+| `diag-other` | — (tables of a newer minor) | done (PR #12) |
 | Overview | D1, D2, D3 | done (PR #3, facts in PR #10) |
-| Compare | B22 | open |
-| What-if | B23 | open |
+| Compare | B22 | done (PR #15) |
+| What-if | B23 | done (PR #15) |

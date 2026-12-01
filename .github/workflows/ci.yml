@@ -81,9 +81,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build:single
+      - name: Export every panel of the test bundles through the app
+        run: npx playwright test tests/e2e/tikz.spec.ts --project=chromium
       - name: No overlapping labels at any target; compile and check every PDF
-        # no panel exports yet (they carry the probe points): drop --allow-no-probes with the first panels
-        run: npx vitest run --config vitest.tikz.config.ts && node scripts/check-tikz.mjs --allow-no-probes
+        run: npm run test:tikz
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
