@@ -16,4 +16,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   compared by the CI job "Fixtures match pinned TFOpt"; loader unit and end-to-end tests on them.
 - The Overview checks `manifest.parameter_order_sha256` against TFOpt's parameter labels and
   `arrays/multistart_params.npy` against `multistart_parameters`, and lists the TF-level series per source.
+- The TFOpt model in the browser (`src/lib/resim`): TF activities, contributions, predictions with the run's
+  transform, TFOpt's analyses (dominance, loads, knockouts, network, Fréchet), fit metrics, objective with its
+  regulariser, the PCHIP time alignment, and what-if edits; parity tests against TFOpt's own tables and against 57
+  scenarios computed by TFOpt's own functions (`tests/reference`), all within 1e-12.
 - Design: plotting audit of TFOpt 0.2.0 (`docs/design/PLOT_AUDIT.md`) and the mapping memo (`docs/design/MAPPING.md`).
