@@ -111,18 +111,18 @@ Status: **open** → **done (PR #n)**.
 
 | Panel | Audit ids | Status |
 |---|---|---|
-| `in-degree` | B20 | open |
-| `in-availability` | B21 | open |
-| `in-range` | — (kinopt-vis C21 counterpart) | open |
-| `fit-target` | P1, P2, N1, B1 | open |
-| `fit-gof` | F4 | open |
-| `fit-resid-diag` | F11, B2 | open |
-| `fit-resid-time` | F11, B2 | open |
-| `fit-resid-target` | B2 | open |
-| `fit-heatmap` | F3, B2 | open |
-| `fit-target-metrics` | F5 (replaced), B3 | open |
-| `fit-auc` | F19 | open |
-| `fit-frechet` | F5 (replaced), B3 | open |
+| `in-degree` | B20 | done (PR #12) |
+| `in-availability` | B21 | done (PR #12) |
+| `in-range` | — (kinopt-vis C21 counterpart) | done (PR #12) |
+| `fit-target` | P1, P2, N1, B1 | done (PR #12) |
+| `fit-gof` | F4 | done (PR #12) |
+| `fit-resid-diag` | F11, B2 | done (PR #12) |
+| `fit-resid-time` | F11, B2 | done (PR #12) |
+| `fit-resid-target` | B2 | done (PR #12) |
+| `fit-heatmap` | F3, B2 | done (PR #12) |
+| `fit-target-metrics` | F5 (replaced), B3 | done (PR #12) |
+| `fit-auc` | F19 | done (PR #12) |
+| `fit-frechet` | F5 (replaced), B3 | done (PR #12) |
 | `act-lines` | B4 | open |
 | `act-heatmap` | B4 | open |
 | `act-series` | B5 | open |
@@ -156,13 +156,13 @@ Status: **open** → **done (PR #n)**.
 | `ms-beta-split` | B13 | open |
 | `ms-dominance` | B14 | open |
 | `ms-kkt` | B15 | open |
-| `diag-objective` | B16 | open |
-| `diag-constraints` | B17 | open |
-| `diag-kkt` | B17 | open |
-| `diag-kkt-mult` | B17 | open |
-| `diag-reconstruction` | B18 | open |
-| `diag-negative` | B19 | open |
-| `diag-other` | — (tables of a newer minor) | open |
+| `diag-objective` | B16 | done (PR #12) |
+| `diag-constraints` | B17 | done (PR #12) |
+| `diag-kkt` | B17 | done (PR #12) |
+| `diag-kkt-mult` | B17 | done (PR #12) |
+| `diag-reconstruction` | B18 | done (PR #12) |
+| `diag-negative` | B19 | done (PR #12) |
+| `diag-other` | — (tables of a newer minor) | done (PR #12) |
 | Overview | D1, D2, D3 | done (PR #3, facts in PR #10) |
 | Compare | B22 | open |
 | What-if | B23 | open |
