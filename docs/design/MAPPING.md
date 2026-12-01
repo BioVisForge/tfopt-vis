@@ -219,7 +219,7 @@ TFOpt release tag), tests, single file, GitHub release (`tfopt-vis-<version>.htm
 2. Loader, contract and fixtures; this memo and the plotting audit (#10).
 3. Engine and parity (`resim/`, `tests/parity`, `tests/reference`) (#11).
 4. Inputs, fit, diagnostics (#12).
-5. TF activities, α / β weights.
+5. TF activities, α / β weights (#13).
 6. Contributions & knockouts, network, starts & identifiability.
 7. Compare and what-if.
 8. Docs and the Pages demo; then release v0.1.0.
