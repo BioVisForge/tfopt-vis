@@ -12,7 +12,7 @@ jobs:
     name: Lint and type check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
@@ -23,7 +23,7 @@ jobs:
     name: Unit and parity tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
@@ -33,7 +33,7 @@ jobs:
     name: Build (single file + pages)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
@@ -51,7 +51,7 @@ jobs:
     name: End-to-end (Chromium + Firefox, file://)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
@@ -68,7 +68,7 @@ jobs:
     name: TikZ export compiles (pdflatex + lualatex)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version-file: .nvmrc, cache: npm }
       # TeX Live is a tool of this check only, not a dependency of the viewer
@@ -94,7 +94,7 @@ jobs:
     name: Fixtures match pinned TFOpt
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with: { python-version: '3.13' }
       - run: pip install -r tests/requirements-fixtures.txt
