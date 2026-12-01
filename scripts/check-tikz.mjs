@@ -9,7 +9,10 @@ import { promisify } from 'node:util'
 import { pageFacts } from './pdf-facts.mjs'
 
 const run = promisify(execFile)
-const ROOT = resolve(process.argv[2] ?? 'test-results/tikz-matrix')
+const args = process.argv.slice(2)
+// --allow-no-probes: only until the first panels exist (their exports carry the probe points)
+const allowNoProbes = args.includes('--allow-no-probes')
+const ROOT = resolve(args.filter((a) => !a.startsWith('--'))[0] ?? 'test-results/tikz-matrix')
 const ENGINES = {
   pdflatex: '\\pdfcompresslevel=0 \\pdfobjcompresslevel=0 \\input',
   lualatex: '\\pdfvariable compresslevel=0 \\pdfvariable objcompresslevel=0 \\input',
@@ -69,7 +72,7 @@ if (failures.length) {
   console.error(failures.slice(0, 30).join('\n'))
   process.exit(1)
 }
-if (!probed) {
+if (!probed && !allowNoProbes) {
   console.error('no data point was checked')
   process.exit(1)
 }

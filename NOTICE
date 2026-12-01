@@ -28,7 +28,7 @@ Files (same path in both repositories):
   copied   playwright.config.ts
   renamed  scripts/build-validators.mjs
   renamed  scripts/check-release.mjs
-  copied   scripts/check-tikz.mjs
+  adapted  scripts/check-tikz.mjs
   adapted  scripts/copy-demo.mjs
   adapted  scripts/make-notice.sh
   copied   scripts/pdf-facts.mjs
