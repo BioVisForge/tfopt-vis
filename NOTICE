@@ -64,6 +64,10 @@ Files (same path in both repositories):
   copied   src/lib/io/sha256.ts
   renamed  src/lib/model/bundle.ts
   renamed  src/lib/model/types.ts
+  adapted  src/lib/panels/activity/Heatmap.svelte
+  adapted  src/lib/panels/activity/Lines.svelte
+  adapted  src/lib/panels/activity/Series.svelte
+  adapted  src/lib/panels/activity/Summary.svelte
   copied   src/lib/panels/availability.ts
   adapted  src/lib/panels/common.ts
   adapted  src/lib/panels/diag/Constraints.svelte
@@ -88,6 +92,11 @@ Files (same path in both repositories):
   copied   src/lib/panels/shared/FastLines.svelte
   renamed  src/lib/panels/shared/Selection.svelte
   adapted  src/lib/panels/types.ts
+  adapted  src/lib/panels/weights/AlphaMatrix.svelte
+  adapted  src/lib/panels/weights/Beta.svelte
+  adapted  src/lib/panels/weights/BoundPressure.svelte
+  adapted  src/lib/panels/weights/Dist.svelte
+  adapted  src/lib/panels/weights/Vertex.svelte
   renamed  src/lib/perf/spans.ts
   copied   src/lib/plot/AreaY.svelte
   copied   src/lib/plot/arrows.ts

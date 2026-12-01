@@ -123,18 +123,18 @@ Status: **open** → **done (PR #n)**.
 | `fit-target-metrics` | F5 (replaced), B3 | done (PR #12) |
 | `fit-auc` | F19 | done (PR #12) |
 | `fit-frechet` | F5 (replaced), B3 | done (PR #12) |
-| `act-lines` | B4 | open |
-| `act-heatmap` | B4 | open |
-| `act-series` | B5 | open |
-| `act-alignment` | B6 | open |
-| `act-summary` | B7 | open |
-| `act-components` | B7 | open |
-| `w-alpha-matrix` | F1, B8 | open |
-| `w-alpha-target` | F1, B8 | open |
-| `w-vertex` | B8 | open |
-| `w-beta` | F2 | open |
-| `w-dist` | F7–F10 | open |
-| `w-bound-pressure` | F14 (data), B8 | open |
+| `act-lines` | B4 | done (PR #13) |
+| `act-heatmap` | B4 | done (PR #13) |
+| `act-series` | B5 | done (PR #13) |
+| `act-alignment` | B6 | done (PR #13) |
+| `act-summary` | B7 | done (PR #13) |
+| `act-components` | B7 | done (PR #13) |
+| `w-alpha-matrix` | F1, B8 | done (PR #13) |
+| `w-alpha-target` | F1, B8 | done (PR #13) |
+| `w-vertex` | B8 | done (PR #13) |
+| `w-beta` | F2 | done (PR #13) |
+| `w-dist` | F7–F10 | done (PR #13) |
+| `w-bound-pressure` | F14 (data), B8 | done (PR #13) |
 | `ctl-decomposition` | B9 | open |
 | `ctl-edge` | B9 | open |
 | `ctl-dominance` | F15 | open |
