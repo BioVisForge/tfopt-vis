@@ -1,3 +1,4 @@
+# Jobs as in kinopt-vis (see NOTICE). Job names are the required-check names (docs/design/MAPPING.md).
 name: CI
 on:
   push:
@@ -7,18 +8,84 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  lint-and-types:
+    name: Lint and type check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Check for the app
-        id: app
-        run: |
-          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v5
-        if: steps.app.outputs.present == 'true'
-        with: { node-version: "lts/*", cache: "npm" }
-      - if: steps.app.outputs.present == 'true'
-        run: npm ci && npm test --if-present && npm run build
-      - if: steps.app.outputs.present != 'true'
-        run: echo "No app yet (scaffold only)."
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+
+  unit-and-parity:
+    name: Unit and parity tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm test
+
+  build:
+    name: Build (single file + pages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run build:single
+      - name: Size of the single file (budget 2.5 MB)
+        run: |
+          bytes=$(stat -c %s dist-single/index.html)
+          echo "dist-single/index.html: $bytes bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$bytes" -le 2500000
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-single, path: dist-single/index.html }
+
+  e2e:
+    name: End-to-end (Chromium + Firefox, file://)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run build:single
+      - name: Pages build (for the Pages demo test)
+        run: npm run build
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-results, path: test-results }
+
+  tikz:
+    name: TikZ export compiles (pdflatex + lualatex)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: npm }
+      # TeX Live is a tool of this check only, not a dependency of the viewer
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended lmodern
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:single
+      - name: No overlapping labels at any target; compile and check every PDF
+        # no panel exports yet (they carry the probe points): drop --allow-no-probes with the first panels
+        run: npx vitest run --config vitest.tikz.config.ts && node scripts/check-tikz.mjs --allow-no-probes
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: tikz-failures
+          path: |
+            test-results/tikz-matrix/**/*.log
+            test-results/tikz-matrix/**/*.tex

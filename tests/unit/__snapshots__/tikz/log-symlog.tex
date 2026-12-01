@@ -1,0 +1,18 @@
+\providecommand{\tovdatadir}{.}% set this to the folder of this file when you \input it from elsewhere
+\begin{tikzpicture}
+\definecolor{tov000000}{HTML}{000000}
+\useasboundingbox (0mm,0mm) rectangle (85mm,-51.775mm);
+\begin{axis}[tick align=outside, tick pos=left, major tick length=1mm, unbounded coords=jump, axis line style={draw=black!60}, tick style={draw=black!60}, grid style={draw=black!12}, clip mode=individual, axis on top=false, scale only axis, width=65.189mm, height=40.417mm, xmin=0, xmax=960, x coord trafo/.code={\begingroup\pgfkeys{/pgf/fpu=true,/pgf/fpu/output format=fixed}\pgfmathparse{sign(#1)*ln(1+abs(#1)/1)}\pgfmathsmuggle\pgfmathresult\endgroup}, x coord inv trafo/.code={\begingroup\pgfkeys{/pgf/fpu=true,/pgf/fpu/output format=fixed}\pgfmathparse{sign(#1)*1*(exp(abs(#1))-1)}\pgfmathsmuggle\pgfmathresult\endgroup}, xtick={0,1,10,100}, xticklabels={{0},{1},{10},{100}}, xmajorgrids, ymin=1e-9, ymax=1, ymode=log, log ticks with fixed point/.code={}, ytick={1e-9,0.000001,0.001,1}, yticklabels={{$10^{-9}$},{$10^{-6}$},{$10^{-3}$},{$10^{0}$}}, ymajorgrids, xticklabel style={anchor=north, align=center, inner sep=0mm, yshift=-0.615mm, font=\fontsize{7}{8.4}\selectfont}, yticklabel style={anchor=east, inner sep=0.5mm, font=\fontsize{7}{8.4}\selectfont}, at={(16.359mm,-1.98mm)}, anchor=north west]
+\addplot[no markers, color=tov000000, line width=0.60pt] table {
+x y
+0.0000000000000000 1.0000000000000000
+200.00000000000000 0.010000000000000000
+400.00000000000000 0.00010000000000000000
+600.00000000000000 9.9999999999999995e-7
+800.00000000000000 1.0000000000000000e-8
+};
+\end{axis}
+\node[anchor=north, inner sep=0pt, font=\fontsize{8}{9.6}\selectfont] at (48.953mm,-48.042mm) {Time (min)};
+\node[rotate=90, anchor=center, inner sep=0pt, font=\fontsize{8}{9.6}\selectfont] at (6.826mm,-22.189mm) {Fold change};
+\end{tikzpicture}%
+

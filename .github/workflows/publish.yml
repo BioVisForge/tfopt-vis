@@ -1,0 +1,61 @@
+# Publish a release when a vX.Y.Z tag is pushed: test, build the single offline HTML file, create the GitHub release
+# (tfopt-vis-<version>.html, SHA256SUMS, release notes) and deploy the Pages demo with the synthetic bundles.
+# Zenodo's GitHub integration archives the release and mints the DOI. There is no package publishing (no PyPI, no npm).
+name: publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency: { group: 'publish-${{ github.ref }}', cancel-in-progress: false }
+jobs:
+  build:
+    name: Test, build and release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: npm }
+      - name: Versions, changelog, release notes and contract agree with the tag
+        run: node scripts/check-release.mjs "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run lint && npm run check
+      - run: npm test
+      - run: npm run test:parity
+      - run: npm run build:single
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e
+      - name: Assemble release assets
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          mkdir -p release_assets
+          cp dist-single/index.html "release_assets/tfopt-vis-${v}.html"
+          (cd release_assets && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=()
+          [[ "$GITHUB_REF_NAME" == *-* ]] && pre=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" release_assets/* \
+            --title "tfopt-vis ${GITHUB_REF_NAME#v}" \
+            --notes-file "release-notes/${GITHUB_REF_NAME}.md" \
+            --verify-tag "${pre[@]}"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+  pages:
+    name: Deploy the Pages demo
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: d
+        uses: actions/deploy-pages@v4
