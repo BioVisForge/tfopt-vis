@@ -16,7 +16,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - name: Versions, changelog, release notes and contract agree with the tag
         run: node scripts/check-release.mjs "$GITHUB_REF_NAME"
