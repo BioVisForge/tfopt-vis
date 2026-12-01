@@ -89,3 +89,17 @@ jobs:
           path: |
             test-results/tikz-matrix/**/*.log
             test-results/tikz-matrix/**/*.tex
+
+  fixtures:
+    name: Fixtures match pinned TFOpt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install -r tests/requirements-fixtures.txt
+      - name: Regenerate the fixtures with TFOpt and compare them with the committed ones
+        env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' }
+        run: |
+          python tests/fixtures/make_fixtures.py --out "$RUNNER_TEMP/regen"
+          python tests/fixtures/compare_fixtures.py tests/fixtures "$RUNNER_TEMP/regen"

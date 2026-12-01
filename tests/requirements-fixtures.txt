@@ -1,0 +1,5 @@
+# Python needed to regenerate the fixtures (tests/fixtures/make_fixtures.py), the what-if reference
+# (tests/reference/compute_reference.py) and to compare them (tests/fixtures/compare_fixtures.py). TFOpt is pinned to
+# the release the contract is vendored from (contracts/tfopt/1.0/SOURCE.md).
+tfopt==0.2.0
+pyarrow==26.0.1
