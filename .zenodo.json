@@ -2,7 +2,7 @@
   "title": "tfopt-vis: offline viewer, run comparison and what-if for TFOpt run bundles",
   "description": "tfopt-vis opens TFOpt run bundles in the browser, verifies every file and table against TFOpt's published bundle contract, redraws the figures of TFOpt's fit analysis and dashboard plus new diagnostics (fit quality per target mRNA, TF activities with their base series and time alignment, α/β weights, regulator contributions, identifiability across starts, KKT and constraint checks), compares runs and recomputes the TFOpt model in the browser for what-if TF knockouts and weight edits, matching TFOpt's own analysis to floating-point rounding. It works offline from a single HTML file and uploads nothing. All example data distributed with the software is TFOpt's synthetic example.",
   "upload_type": "software",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "access_right": "open",
   "license": "BSD-3-Clause",
   "language": "eng",
@@ -33,6 +33,12 @@
       "identifier": "https://biovisforge.github.io/tfopt-vis/",
       "resource_type": "publication-softwaredocumentation",
       "scheme": "url"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.24690567",
+      "resource_type": "software",
+      "scheme": "doi"
     }
   ]
 }

@@ -20,6 +20,12 @@ Files (same path in both repositories):
   adapted  docs/design/MAPPING.md
   adapted  docs/design/PLOT_AUDIT.md
   copied   docs/design/TIKZ_EXPORT.md
+  adapted  docs/img/tikz/act-heatmap-a4landscape.png
+  adapted  docs/img/tikz/act-heatmap-a4portrait.png
+  adapted  docs/img/tikz/act-heatmap-custom.png
+  adapted  docs/img/tikz/act-heatmap-double.png
+  adapted  docs/img/tikz/act-heatmap-single.png
+  adapted  docs/img/tikz/act-heatmap-slide.png
   adapted  docs/tikz-export.md
   adapted  eslint.config.js
   copied   .github/dependabot.yml
@@ -28,6 +34,7 @@ Files (same path in both repositories):
   renamed  index.html
   copied   .nvmrc
   copied   playwright.config.ts
+  adapted  release-notes/v0.1.0.md
   renamed  scripts/build-validators.mjs
   renamed  scripts/check-release.mjs
   adapted  scripts/check-tikz.mjs

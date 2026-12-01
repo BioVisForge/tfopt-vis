@@ -1,6 +1,6 @@
 {
   "name": "tfopt-vis",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Offline single-file viewer, run comparison and what-if for TFOpt run bundles.",
   "license": "BSD-3-Clause",

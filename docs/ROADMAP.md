@@ -1,12 +1,10 @@
 # Roadmap
 
-tfopt-vis is built as the architectural twin of kinopt-vis 0.2.0, in pull requests of reasonable size:
+0.1.0 delivered the plan of `docs/design/MAPPING.md` §6: the kinopt-vis 0.2.0 architecture, the loader and contract
+(TFOpt 1.0 from `v0.2.0`), the in-browser TFOpt model with parity tests, 52 panels in eight sections, Compare, What-if,
+exports including TikZ, docs and the Pages demo.
 
-1. Architecture: the kinopt-vis app (shell, loader, exports, tests, CI, release workflow), renamed for TFOpt.
-2. Loader and contract: TFOpt's contract 1.0 (from TFOpt `v0.2.0`), fixtures written by TFOpt on its synthetic
-   example, broken variants, the fixtures CI job; plotting audit and mapping (`docs/design/`).
-3. In-browser TFOpt model and parity tests against TFOpt's own tables and analysis functions.
-4. Sections: inputs, fit, TF activities, α/β weights, contributions and knockouts, network, starts and
-   identifiability, diagnostics.
-5. Compare and what-if.
-6. Docs, Pages demo, release v0.1.0.
+Next:
+
+- Follow TFOpt's contract 1.x: re-vendor new minors (`scripts/sync-contract.mjs`) and add panels for new tables.
+- Visual snapshot tests (kinopt-vis checklist item 30).

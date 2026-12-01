@@ -222,7 +222,7 @@ TFOpt release tag), tests, single file, GitHub release (`tfopt-vis-<version>.htm
 5. TF activities, α / β weights (#13).
 6. Contributions & knockouts, network, starts & identifiability (#14).
 7. Compare and what-if (#15).
-8. Docs and the Pages demo; then release v0.1.0.
+8. Docs and the Pages demo; release v0.1.0 (#15, with step 7).
 
 ## 7. Decisions
 

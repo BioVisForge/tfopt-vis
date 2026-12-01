@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
+The first release: tfopt-vis, the architectural twin of kinopt-vis 0.2.0 for TFOpt 0.2.0 run bundles.
+
 ### Added
 
 - The kinopt-vis 0.2.0 architecture (see NOTICE): app shell, bundle sources (folder, zip, drag and drop), contract
@@ -33,4 +37,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - TikZ export of every panel compiled with pdflatex and lualatex in CI.
 - Compare (two runs, with further open runs overlaid) and What-if (α/β edits, TF knockouts from one target or all,
   inhibition, other starts, transforms; the run's objective with its regulariser; scenario in the URL).
+- Docs: README, user guide (`docs/user-guide.md`), TFOpt run-bundle reference (`docs/bundle.md`), TikZ export with
+  an example per target; the Pages demo with TFOpt's synthetic example.
 - Design: plotting audit of TFOpt 0.2.0 (`docs/design/PLOT_AUDIT.md`) and the mapping memo (`docs/design/MAPPING.md`).
+
+[Unreleased]: https://github.com/BioVisForge/tfopt-vis/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/BioVisForge/tfopt-vis/releases/tag/v0.1.0
