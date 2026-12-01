@@ -10,6 +10,8 @@
   import Overview from './lib/ui/Overview.svelte'
   import SectionView from './lib/ui/SectionView.svelte'
   import Help from './lib/ui/Help.svelte'
+  import Compare from './lib/ui/Compare.svelte'
+  import WhatIf from './lib/ui/WhatIf.svelte'
   import ExportDialog from './lib/export/ExportDialog.svelte'
   import { okabeIto } from './lib/ui/palette'
   import { contextOptions } from './lib/panels/common'
@@ -76,6 +78,10 @@
       {#if !noContext}<ContextBar targets={ctxOpts.targets} tfs={ctxOpts.tfs} />{/if}
       {#if section === 'overview'}
         <Overview bundle={app.active} />
+      {:else if section === 'compare'}
+        <Compare />
+      {:else if section === 'whatif'}
+        {#key app.active.meta.bundleId}<WhatIf />{/key}
       {:else}
         {#key app.active.meta.bundleId}<SectionView bundle={app.active} />{/key}
       {/if}

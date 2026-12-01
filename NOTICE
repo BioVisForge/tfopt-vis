@@ -39,12 +39,14 @@ Files (same path in both repositories):
   adapted  src/App.svelte
   copied   src/assets/fonts/PKVSans-Bold.ttf
   copied   src/assets/fonts/PKVSans-Regular.ttf
+  adapted  src/lib/compare/report.ts
   copied   src/lib/contracts/adapters/index.ts
   renamed  src/lib/contracts/adapters/types.ts
   renamed  src/lib/contracts/adapters/v1.ts
   renamed  src/lib/contracts/index.ts
   renamed  src/lib/contracts/tables.ts
   copied   src/lib/contracts/version.ts
+  adapted  src/lib/derive/compare.ts
   adapted  src/lib/derive/overview.ts
   adapted  src/lib/derive/starts.ts
   renamed  src/lib/export/actions.ts
@@ -112,6 +114,7 @@ Files (same path in both repositories):
   adapted  src/lib/resim/engine.ts
   adapted  src/lib/resim/load.ts
   adapted  src/lib/resim/scenario.ts
+  adapted  src/lib/resim/whatif.ts
   copied   src/lib/sources/folder.ts
   copied   src/lib/sources/memory.ts
   renamed  src/lib/sources/types.ts
@@ -138,6 +141,7 @@ Files (same path in both repositories):
   copied   src/lib/transforms/stats.ts
   copied   src/lib/transforms/table.ts
   adapted  src/lib/ui/CommandPalette.svelte
+  adapted  src/lib/ui/Compare.svelte
   adapted  src/lib/ui/ContextBar.svelte
   adapted  src/lib/ui/Help.svelte
   renamed  src/lib/ui/Inspector.svelte
@@ -151,13 +155,16 @@ Files (same path in both repositories):
   renamed  src/lib/ui/Sidebar.svelte
   adapted  src/lib/ui/state.svelte.ts
   adapted  src/lib/ui/TopBar.svelte
+  adapted  src/lib/ui/WhatIf.svelte
   copied   src/lib/workers/client.ts
   copied   src/lib/workers/decode.worker.ts
   copied   src/main.ts
   copied   src/svelteplot-helpers.d.ts
   copied   src/vite-env.d.ts
   copied   svelte.config.js
+  adapted  tests/e2e/compare.spec.ts
   adapted  tests/e2e/helpers.ts
+  adapted  tests/e2e/whatif.spec.ts
   adapted  tests/fixtures/compare_fixtures.py
   adapted  tests/fixtures/make_fixtures.py
   adapted  tests/fixtures/SOURCE.md
@@ -168,6 +175,7 @@ Files (same path in both repositories):
   renamed  tests/tikz/stress.test.ts
   copied   tests/unit/arrows.test.ts
   adapted  tests/unit/bundle.test.ts
+  copied   tests/unit/compare.test.ts
   adapted  tests/unit/contracts.test.ts
   adapted  tests/unit/export.test.ts
   renamed  tests/unit/fastdots.test.ts
@@ -175,6 +183,7 @@ Files (same path in both repositories):
   copied   tests/unit/kde.test.ts
   copied   tests/unit/npy.test.ts
   copied   tests/unit/quantiles.test.ts
+  adapted  tests/unit/registry.test.ts
   copied   tests/unit/sha256.test.ts
   renamed  tests/unit/__snapshots__/tikz/area-rule-dot.tex
   renamed  tests/unit/__snapshots__/tikz/bars.tex
@@ -186,6 +195,7 @@ Files (same path in both repositories):
   adapted  tests/unit/starts.test.ts
   renamed  tests/unit/tikz.test.ts
   copied   tests/unit/transforms.test.ts
+  adapted  tests/unit/whatif.test.ts
   adapted  THIRD_PARTY.md
   copied   tsconfig.json
   copied   vite.config.ts
