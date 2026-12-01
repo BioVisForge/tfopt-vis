@@ -220,7 +220,7 @@ TFOpt release tag), tests, single file, GitHub release (`tfopt-vis-<version>.htm
 3. Engine and parity (`resim/`, `tests/parity`, `tests/reference`) (#11).
 4. Inputs, fit, diagnostics (#12).
 5. TF activities, α / β weights (#13).
-6. Contributions & knockouts, network, starts & identifiability.
+6. Contributions & knockouts, network, starts & identifiability (#14).
 7. Compare and what-if.
 8. Docs and the Pages demo; then release v0.1.0.
 
@@ -239,7 +239,7 @@ Every cross-cutting feature of kinopt-vis v0.2.0, implemented the same way. Stat
 
 | # | Feature | kinopt-vis implementation | tfopt-vis status |
 |---|---|---|---|
-| 1 | Panel registry with availability from bundle contents | `panels/registry.ts`, `types.ts`, `availability.ts` | done (PR #3), panels planned |
+| 1 | Panel registry with availability from bundle contents | `panels/registry.ts`, `types.ts`, `availability.ts` | done (PR #3); 52 panels (PR #12, #13, #14) |
 | 2 | Panel card: title, ⋯ menu, View data, deep link, notes, loading | `panels/PanelCard.svelte`, `Loading.svelte`, `ui/RawRows.svelte` | done (PR #3) |
 | 3 | Sections by scientific question | `ui/state.svelte.ts`, `Sidebar`, `SectionView` | done (PR #3): 11 sections |
 | 4 | Global context bar and URL hash | `ui/ContextBar.svelte` | done (PR #3): target mRNA / TF |
@@ -260,7 +260,7 @@ Every cross-cutting feature of kinopt-vis v0.2.0, implemented the same way. Stat
 | 19 | Exports PNG / SVG / PDF / CSV / TikZ, export all | `export/*`, `tikz/*` | done (PR #3) |
 | 20 | Export provenance, UNVERIFIED mark | `export/formats.ts`, `compose.ts` | done (PR #3) |
 | 21 | Run comparison | `ui/Compare.svelte`, `derive/compare.ts` | planned |
-| 22 | Accessibility (axe on every section, light + dark) | `tests/e2e/ui.spec.ts` | start page (PR #3); sections planned |
+| 22 | Accessibility (axe on every section, light + dark) | `tests/e2e/ui.spec.ts` | done (PR #3, #12): every section incl. Compare and What-if, Chromium and Firefox |
 | 23 | Perf spans | `perf/spans.ts` | done (PR #3) |
 | 24 | Single-file build, CSP, 2.5 MB budget | `vite.config.ts`, `index.html` | done (PR #3): 1.22 MB |
 | 25 | Pages build with demo bundles | `scripts/copy-demo.mjs`, `publish.yml` | build (PR #10); deploy on release |
@@ -269,5 +269,5 @@ Every cross-cutting feature of kinopt-vis v0.2.0, implemented the same way. Stat
 | 28 | Lint, type check | `eslint.config.js`, `svelte-check` | done (PR #3) |
 | 29 | CI jobs + fixtures job | `.github/workflows/ci.yml` | done (PR #3); fixtures job PR #10 |
 | 30 | What-if in the browser | `resim/*`, `ui/WhatIf.svelte` | planned |
-| 31 | TikZ compile check of every panel | `tests/e2e/tikz.spec.ts`, `scripts/check-tikz.mjs` | stress figures (PR #3); panels planned |
+| 31 | TikZ compile check of every panel | `tests/e2e/tikz.spec.ts`, `scripts/check-tikz.mjs` | done (PR #14): every panel of three fixtures at every target |
 | 32 | Release workflow, NOTICE, CITATION, Zenodo | `publish.yml`, `scripts/check-release.mjs` | done (PR #3); release planned |

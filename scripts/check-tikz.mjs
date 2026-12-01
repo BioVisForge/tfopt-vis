@@ -38,8 +38,15 @@ async function check(dir, engine) {
   // the standalone file loads PKV Sans from ./fonts/, as in the exported zip
   mkdirSync(join(dir, 'fonts'), { recursive: true })
   for (const f of ['PKVSans-Regular.ttf', 'PKVSans-Bold.ttf']) copyFileSync(resolve('src/assets/fonts', f), join(dir, 'fonts', f))
+  const compile = () => run(engine, ['-halt-on-error', '-interaction=nonstopmode', `-jobname=${engine}`, `${ENGINES[engine]}{${c.tex}}`], { cwd: dir, timeout: 180_000, maxBuffer: 64e6 })
   try {
-    await run(engine, ['-halt-on-error', '-interaction=nonstopmode', `-jobname=${engine}`, `${ENGINES[engine]}{${c.tex}}`], { cwd: dir, timeout: 180_000, maxBuffer: 64e6 })
+    try {
+      await compile()
+    } catch (e) {
+      // parallel lualatex runs can race on luaotfload's font database ("font … cannot be found"): retry once
+      if (engine !== 'lualatex' || !/cannot be found/.test(String(e.stdout ?? ''))) throw e
+      await compile()
+    }
   } catch (e) {
     const log = String(e.stdout ?? e.message)
     failures.push(`${where}: did not compile\n${log.slice(log.indexOf('\n!'), log.indexOf('\n!') + 600)}`)
@@ -63,6 +70,9 @@ async function check(dir, engine) {
 }
 
 const queue = dirs.flatMap((d) => Object.keys(ENGINES).map((e) => [d, e]))
+// one lualatex run alone first, so luaotfload builds its font database before the parallel runs read it
+const first = queue.findIndex(([, e]) => e === 'lualatex')
+if (first >= 0) await check(...queue.splice(first, 1)[0])
 await Promise.all(Array.from({ length: availableParallelism() }, async () => {
   for (let job = queue.pop(); job; job = queue.pop()) await check(...job)
 }))

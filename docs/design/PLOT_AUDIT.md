@@ -135,27 +135,27 @@ Status: **open** → **done (PR #n)**.
 | `w-beta` | F2 | done (PR #13) |
 | `w-dist` | F7–F10 | done (PR #13) |
 | `w-bound-pressure` | F14 (data), B8 | done (PR #13) |
-| `ctl-decomposition` | B9 | open |
-| `ctl-edge` | B9 | open |
-| `ctl-dominance` | F15 | open |
-| `ctl-dominance-dist` | F15 | open |
-| `ctl-load` | F12 | open |
-| `ctl-breadth-load` | F13 | open |
-| `ctl-pressure-load` | F14 | open |
-| `ctl-act-supp` | F18 | open |
-| `ko-dist` | F17, B10 | open |
-| `ko-top` | B10 | open |
-| `ko-matrix` | B10 | open |
-| `ko-target` | B10 | open |
-| `ko-sensitivity` | F16 | open |
-| `net-graph` | F20–F22 | open |
-| `net-degree` | F22 (node size) | open |
-| `ms-rank` | P3, B11 | open |
-| `ms-convergence` | D3, B11 | open |
-| `ms-spread` | B12 | open |
-| `ms-beta-split` | B13 | open |
-| `ms-dominance` | B14 | open |
-| `ms-kkt` | B15 | open |
+| `ctl-decomposition` | B9 | done (PR #14) |
+| `ctl-edge` | B9 | done (PR #14) |
+| `ctl-dominance` | F15 | done (PR #14) |
+| `ctl-dominance-dist` | F15 | done (PR #14) |
+| `ctl-load` | F12 | done (PR #14) |
+| `ctl-breadth-load` | F13 | done (PR #14) |
+| `ctl-pressure-load` | F14 | done (PR #14) |
+| `ctl-act-supp` | F18 | done (PR #14) |
+| `ko-dist` | F17, B10 | done (PR #14) |
+| `ko-top` | B10 | done (PR #14) |
+| `ko-matrix` | B10 | done (PR #14) |
+| `ko-target` | B10 | done (PR #14) |
+| `ko-sensitivity` | F16 | done (PR #14) |
+| `net-graph` | F20–F22 | done (PR #14) |
+| `net-degree` | F22 (node size) | done (PR #14) |
+| `ms-rank` | P3, B11 | done (PR #14) |
+| `ms-convergence` | D3, B11 | done (PR #14) |
+| `ms-spread` | B12 | done (PR #14) |
+| `ms-beta-split` | B13 | done (PR #14) |
+| `ms-dominance` | B14 | done (PR #14) |
+| `ms-kkt` | B15 | done (PR #14) |
 | `diag-objective` | B16 | done (PR #12) |
 | `diag-constraints` | B17 | done (PR #12) |
 | `diag-kkt` | B17 | done (PR #12) |

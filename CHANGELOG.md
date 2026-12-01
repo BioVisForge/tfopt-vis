@@ -26,4 +26,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sections TF activities (6 panels) and α / β weights (6): A_i(t), the components of each TF with the source of its
   TF-level series (protein row or mRNA fallback), input1 taken at the RNA times (copied or PCHIP, recomputed and
   checked), protein vs site parts, α per target and the α = 0 pattern, signed β with bounds.
+- Sections Contributions & knockouts (13 panels), Network (2) and Starts & identifiability (6): regulator
+  contributions α_ji·A_i(t), dominance per window, regulatory load, TF removal effects, the TF → target network, and
+  identifiability across starts, including β splits set by the β regulariser rather than the data (`ms-beta-split`)
+  and all four KKT conditions per start.
+- TikZ export of every panel compiled with pdflatex and lualatex in CI.
 - Design: plotting audit of TFOpt 0.2.0 (`docs/design/PLOT_AUDIT.md`) and the mapping memo (`docs/design/MAPPING.md`).
