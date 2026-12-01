@@ -17,6 +17,8 @@ Status:
 
 Files (same path in both repositories):
   adapted  CHANGELOG.md
+  adapted  docs/design/MAPPING.md
+  adapted  docs/design/PLOT_AUDIT.md
   copied   docs/design/TIKZ_EXPORT.md
   adapted  docs/tikz-export.md
   renamed  eslint.config.js
@@ -44,6 +46,7 @@ Files (same path in both repositories):
   renamed  src/lib/contracts/tables.ts
   copied   src/lib/contracts/version.ts
   adapted  src/lib/derive/overview.ts
+  adapted  src/lib/derive/starts.ts
   renamed  src/lib/export/actions.ts
   renamed  src/lib/export/compose.ts
   copied   src/lib/export/empty.ts
@@ -106,6 +109,9 @@ Files (same path in both repositories):
   renamed  src/lib/plot/zoom/ZoomPlot.svelte
   renamed  src/lib/plot/zoom/zoom.svelte.ts
   renamed  src/lib/plot/zoom/ZoomToolbar.svelte
+  adapted  src/lib/resim/engine.ts
+  adapted  src/lib/resim/load.ts
+  adapted  src/lib/resim/scenario.ts
   copied   src/lib/sources/folder.ts
   copied   src/lib/sources/memory.ts
   renamed  src/lib/sources/types.ts
@@ -152,8 +158,17 @@ Files (same path in both repositories):
   copied   src/vite-env.d.ts
   copied   svelte.config.js
   adapted  tests/e2e/helpers.ts
+  adapted  tests/fixtures/compare_fixtures.py
+  adapted  tests/fixtures/make_fixtures.py
+  adapted  tests/fixtures/SOURCE.md
+  adapted  tests/parity/engine.test.ts
+  adapted  tests/reference/compute_reference.py
+  adapted  tests/reference/scenarios.json
+  adapted  tests/requirements-fixtures.txt
   renamed  tests/tikz/stress.test.ts
   copied   tests/unit/arrows.test.ts
+  adapted  tests/unit/bundle.test.ts
+  adapted  tests/unit/contracts.test.ts
   adapted  tests/unit/export.test.ts
   renamed  tests/unit/fastdots.test.ts
   renamed  tests/unit/helpers.ts
@@ -168,6 +183,7 @@ Files (same path in both repositories):
   renamed  tests/unit/__snapshots__/tikz/log-symlog.tex
   renamed  tests/unit/__snapshots__/tikz/scatter-labels.tex
   renamed  tests/unit/__snapshots__/tikz/two-panels.tex
+  adapted  tests/unit/starts.test.ts
   renamed  tests/unit/tikz.test.ts
   copied   tests/unit/transforms.test.ts
   adapted  THIRD_PARTY.md

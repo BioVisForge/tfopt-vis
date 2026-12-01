@@ -28,6 +28,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm test
+      - name: Parity with TFOpt (bundle tables and tests/reference/scenarios.json)
+        run: npm run test:parity
 
   build:
     name: Build (single file + pages)
@@ -103,3 +105,8 @@ jobs:
         run: |
           python tests/fixtures/make_fixtures.py --out "$RUNNER_TEMP/regen"
           python tests/fixtures/compare_fixtures.py tests/fixtures "$RUNNER_TEMP/regen"
+      - name: Recompute the what-if reference with TFOpt and compare it with the committed one
+        env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1' }
+        run: |
+          python tests/reference/compute_reference.py --out "$RUNNER_TEMP/scenarios.json"
+          python tests/fixtures/compare_fixtures.py --json tests/reference/scenarios.json "$RUNNER_TEMP/scenarios.json"
