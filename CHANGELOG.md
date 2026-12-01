@@ -20,4 +20,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
   transform, TFOpt's analyses (dominance, loads, knockouts, network, Fréchet), fit metrics, objective with its
   regulariser, the PCHIP time alignment, and what-if edits; parity tests against TFOpt's own tables and against 57
   scenarios computed by TFOpt's own functions (`tests/reference`), all within 1e-12.
+- Sections Inputs & coverage (3 panels), Fit quality (9) and Diagnostics (7), including the input4 edges TFOpt
+  excluded, data availability per TF, TFOpt's goodness-of-fit bands, per-target R², and every start's objective
+  recomputed and split into data term and β regulariser.
+- Sections TF activities (6 panels) and α / β weights (6): A_i(t), the components of each TF with the source of its
+  TF-level series (protein row or mRNA fallback), input1 taken at the RNA times (copied or PCHIP, recomputed and
+  checked), protein vs site parts, α per target and the α = 0 pattern, signed β with bounds.
 - Design: plotting audit of TFOpt 0.2.0 (`docs/design/PLOT_AUDIT.md`) and the mapping memo (`docs/design/MAPPING.md`).

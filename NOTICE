@@ -64,14 +64,39 @@ Files (same path in both repositories):
   copied   src/lib/io/sha256.ts
   renamed  src/lib/model/bundle.ts
   renamed  src/lib/model/types.ts
+  adapted  src/lib/panels/activity/Heatmap.svelte
+  adapted  src/lib/panels/activity/Lines.svelte
+  adapted  src/lib/panels/activity/Series.svelte
+  adapted  src/lib/panels/activity/Summary.svelte
   copied   src/lib/panels/availability.ts
   adapted  src/lib/panels/common.ts
+  adapted  src/lib/panels/diag/Constraints.svelte
+  adapted  src/lib/panels/diag/KktMult.svelte
+  adapted  src/lib/panels/diag/Kkt.svelte
+  adapted  src/lib/panels/diag/Negative.svelte
+  renamed  src/lib/panels/diag/OtherTables.svelte
+  adapted  src/lib/panels/diag/Reconstruction.svelte
+  adapted  src/lib/panels/diag/Tolerance.svelte
+  copied   src/lib/panels/diag/tolerance.ts
+  adapted  src/lib/panels/fit/Frechet.svelte
+  adapted  src/lib/panels/fit/Gof.svelte
+  adapted  src/lib/panels/fit/Heatmap.svelte
+  adapted  src/lib/panels/fit/ResidDiag.svelte
+  adapted  src/lib/panels/fit/ResidTime.svelte
+  adapted  src/lib/panels/inputs/Availability.svelte
+  adapted  src/lib/panels/inputs/Degree.svelte
+  adapted  src/lib/panels/inputs/Range.svelte
   renamed  src/lib/panels/Loading.svelte
   renamed  src/lib/panels/PanelCard.svelte
   adapted  src/lib/panels/registry.ts
   copied   src/lib/panels/shared/FastLines.svelte
   renamed  src/lib/panels/shared/Selection.svelte
   adapted  src/lib/panels/types.ts
+  adapted  src/lib/panels/weights/AlphaMatrix.svelte
+  adapted  src/lib/panels/weights/Beta.svelte
+  adapted  src/lib/panels/weights/BoundPressure.svelte
+  adapted  src/lib/panels/weights/Dist.svelte
+  adapted  src/lib/panels/weights/Vertex.svelte
   renamed  src/lib/perf/spans.ts
   copied   src/lib/plot/AreaY.svelte
   copied   src/lib/plot/arrows.ts
@@ -175,6 +200,7 @@ Files (same path in both repositories):
   copied   tests/unit/kde.test.ts
   copied   tests/unit/npy.test.ts
   copied   tests/unit/quantiles.test.ts
+  adapted  tests/unit/registry.test.ts
   copied   tests/unit/sha256.test.ts
   renamed  tests/unit/__snapshots__/tikz/area-rule-dot.tex
   renamed  tests/unit/__snapshots__/tikz/bars.tex
