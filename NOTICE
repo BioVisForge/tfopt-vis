@@ -1,0 +1,243 @@
+tfopt-vis
+Copyright (c) 2026, Abhinav Mishra. BSD 3-Clause License (see LICENSE).
+
+This product includes code adapted from kinopt-vis (https://github.com/BioVisForge/kinopt-vis),
+Copyright (c) 2026, Abhinav Mishra, licensed under the BSD 3-Clause License, reproduced below.
+kinopt-vis itself adapts code from phoskintime-vis (https://github.com/BioVisForge/phoskintime-vis),
+Copyright (c) 2026, BioVisForge, licensed under the BSD 3-Clause License, reproduced below; the files
+kinopt-vis took from phoskintime-vis are listed in kinopt-vis's NOTICE at the tag below.
+
+Source of every file listed: kinopt-vis v0.2.0 = 009701578ec581e30473f118dccf7177077bff9d.
+Regenerate with: scripts/make-notice.sh <kinopt-vis clone> v0.2.0
+
+Status:
+  copied    unchanged
+  renamed   unchanged except the names KinOpt -> TFOpt, kinopt -> tfopt and the CSS/storage prefix kov -> tov
+  adapted   changed for TFOpt bundles (see docs/design/MAPPING.md §1)
+
+Files (same path in both repositories):
+  adapted  CHANGELOG.md
+  copied   docs/design/TIKZ_EXPORT.md
+  adapted  docs/tikz-export.md
+  renamed  eslint.config.js
+  copied   .github/dependabot.yml
+  adapted  .github/workflows/ci.yml
+  renamed  .github/workflows/publish.yml
+  renamed  index.html
+  copied   .nvmrc
+  copied   playwright.config.ts
+  renamed  scripts/build-validators.mjs
+  renamed  scripts/check-release.mjs
+  copied   scripts/check-tikz.mjs
+  adapted  scripts/copy-demo.mjs
+  adapted  scripts/make-notice.sh
+  copied   scripts/pdf-facts.mjs
+  adapted  scripts/sync-contract.mjs
+  renamed  src/app.css
+  adapted  src/App.svelte
+  copied   src/assets/fonts/PKVSans-Bold.ttf
+  copied   src/assets/fonts/PKVSans-Regular.ttf
+  copied   src/lib/contracts/adapters/index.ts
+  renamed  src/lib/contracts/adapters/types.ts
+  renamed  src/lib/contracts/adapters/v1.ts
+  renamed  src/lib/contracts/index.ts
+  renamed  src/lib/contracts/tables.ts
+  copied   src/lib/contracts/version.ts
+  adapted  src/lib/derive/overview.ts
+  renamed  src/lib/export/actions.ts
+  renamed  src/lib/export/compose.ts
+  copied   src/lib/export/empty.ts
+  renamed  src/lib/export/ExportDialog.svelte
+  renamed  src/lib/export/ExportHost.svelte
+  copied   src/lib/export/figure.ts
+  copied   src/lib/export/fonts.ts
+  renamed  src/lib/export/formats.ts
+  copied   src/lib/export/png.ts
+  renamed  src/lib/export/render.ts
+  adapted  src/lib/export/settings.ts
+  renamed  src/lib/export/TikzSettings.svelte
+  copied   src/lib/io/npy.ts
+  copied   src/lib/io/parquet.ts
+  copied   src/lib/io/sha256.ts
+  renamed  src/lib/model/bundle.ts
+  renamed  src/lib/model/types.ts
+  copied   src/lib/panels/availability.ts
+  adapted  src/lib/panels/common.ts
+  renamed  src/lib/panels/Loading.svelte
+  renamed  src/lib/panels/PanelCard.svelte
+  adapted  src/lib/panels/registry.ts
+  copied   src/lib/panels/shared/FastLines.svelte
+  renamed  src/lib/panels/shared/Selection.svelte
+  adapted  src/lib/panels/types.ts
+  renamed  src/lib/perf/spans.ts
+  copied   src/lib/plot/AreaY.svelte
+  copied   src/lib/plot/arrows.ts
+  copied   src/lib/plot/BarX.svelte
+  copied   src/lib/plot/BoxY.svelte
+  copied   src/lib/plot/Brush.svelte
+  copied   src/lib/plot/Cell.svelte
+  renamed  src/lib/plot/context.ts
+  copied   src/lib/plot/CustomMark.svelte
+  copied   src/lib/plot/DifferenceY.svelte
+  copied   src/lib/plot/Dot.svelte
+  copied   src/lib/plot/fast/dots.ts
+  renamed  src/lib/plot/fast/FastDots.svelte
+  copied   src/lib/plot/fast/frames.ts
+  renamed  src/lib/plot/fast/mode.ts
+  copied   src/lib/plot/index.ts
+  copied   src/lib/plot/Line.svelte
+  copied   src/lib/plot/PixelArrows.svelte
+  copied   src/lib/plot/Plot.svelte
+  copied   src/lib/plot/Raster.svelte
+  copied   src/lib/plot/Rect.svelte
+  copied   src/lib/plot/RectY.svelte
+  copied   src/lib/plot/RegressionY.svelte
+  copied   src/lib/plot/RuleX.svelte
+  copied   src/lib/plot/RuleY.svelte
+  copied   src/lib/plot/ScaleProbe.svelte
+  copied   src/lib/plot/spec.ts
+  copied   src/lib/plot/Text.svelte
+  copied   src/lib/plot/Vector.svelte
+  copied   src/lib/plot/zoom/PlotView.svelte
+  copied   src/lib/plot/zoom/preview.ts
+  copied   src/lib/plot/zoom/views.ts
+  renamed  src/lib/plot/zoom/ZoomGroup.svelte
+  renamed  src/lib/plot/zoom/ZoomLayer.svelte
+  renamed  src/lib/plot/zoom/ZoomPlot.svelte
+  renamed  src/lib/plot/zoom/zoom.svelte.ts
+  renamed  src/lib/plot/zoom/ZoomToolbar.svelte
+  copied   src/lib/sources/folder.ts
+  copied   src/lib/sources/memory.ts
+  renamed  src/lib/sources/types.ts
+  renamed  src/lib/sources/zip.ts
+  copied   src/lib/tikz/colormaps.ts
+  copied   src/lib/tikz/color.ts
+  renamed  src/lib/tikz/emit.ts
+  copied   src/lib/tikz/escape.ts
+  copied   src/lib/tikz/figure.ts
+  copied   src/lib/tikz/geometry.ts
+  copied   src/lib/tikz/layout.ts
+  copied   src/lib/tikz/model.ts
+  copied   src/lib/tikz/options.ts
+  renamed  src/lib/tikz/preview.ts
+  copied   src/lib/tikz/raster.ts
+  copied   src/lib/tikz/text.ts
+  renamed  src/lib/tikz/zip.ts
+  copied   src/lib/transforms/box.ts
+  copied   src/lib/transforms/compare.ts
+  copied   src/lib/transforms/envelope.ts
+  renamed  src/lib/transforms/gof.ts
+  copied   src/lib/transforms/kde.ts
+  renamed  src/lib/transforms/residuals.ts
+  copied   src/lib/transforms/stats.ts
+  copied   src/lib/transforms/table.ts
+  adapted  src/lib/ui/CommandPalette.svelte
+  adapted  src/lib/ui/ContextBar.svelte
+  adapted  src/lib/ui/Help.svelte
+  renamed  src/lib/ui/Inspector.svelte
+  adapted  src/lib/ui/Opener.svelte
+  adapted  src/lib/ui/Overview.svelte
+  copied   src/lib/ui/palette.ts
+  renamed  src/lib/ui/panelState.ts
+  renamed  src/lib/ui/RawRows.svelte
+  copied   src/lib/ui/renderQueue.ts
+  renamed  src/lib/ui/SectionView.svelte
+  renamed  src/lib/ui/Sidebar.svelte
+  adapted  src/lib/ui/state.svelte.ts
+  adapted  src/lib/ui/TopBar.svelte
+  copied   src/lib/workers/client.ts
+  copied   src/lib/workers/decode.worker.ts
+  copied   src/main.ts
+  copied   src/svelteplot-helpers.d.ts
+  copied   src/vite-env.d.ts
+  copied   svelte.config.js
+  adapted  tests/e2e/helpers.ts
+  renamed  tests/tikz/stress.test.ts
+  copied   tests/unit/arrows.test.ts
+  adapted  tests/unit/export.test.ts
+  renamed  tests/unit/fastdots.test.ts
+  renamed  tests/unit/helpers.ts
+  copied   tests/unit/kde.test.ts
+  copied   tests/unit/npy.test.ts
+  copied   tests/unit/quantiles.test.ts
+  copied   tests/unit/sha256.test.ts
+  renamed  tests/unit/__snapshots__/tikz/area-rule-dot.tex
+  renamed  tests/unit/__snapshots__/tikz/bars.tex
+  renamed  tests/unit/__snapshots__/tikz/heatmap-small.tex
+  renamed  tests/unit/__snapshots__/tikz/line.tex
+  renamed  tests/unit/__snapshots__/tikz/log-symlog.tex
+  renamed  tests/unit/__snapshots__/tikz/scatter-labels.tex
+  renamed  tests/unit/__snapshots__/tikz/two-panels.tex
+  renamed  tests/unit/tikz.test.ts
+  copied   tests/unit/transforms.test.ts
+  adapted  THIRD_PARTY.md
+  copied   tsconfig.json
+  copied   vite.config.ts
+  renamed  vitest.parity.config.ts
+  copied   vitest.tikz.config.ts
+  adapted  .zenodo.json
+
+Also from kinopt-vis (and through it from phoskintime-vis): the PKV Sans font (src/assets/fonts/, SIL OFL 1.1,
+see THIRD_PARTY.md), the export design, the UI stack and the design tokens.
+
+kinopt-vis licence:
+
+BSD 3-Clause License
+
+Copyright (c) 2026, Abhinav Mishra
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+phoskintime-vis licence:
+
+BSD 3-Clause License
+
+Copyright (c) 2026, BioVisForge
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

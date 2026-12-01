@@ -161,3 +161,15 @@ vite.config.ts.timestamp-*
 *.local
 /bundles/
 *.zip
+
+# tfopt-vis
+src/lib/contracts/generated/
+dist/
+dist-single/
+test-results/
+playwright-report/
+.venv/
+__pycache__/
+# committed test fixtures: synthetic bundles written by TFOpt (tests/fixtures/SOURCE.md)
+!tests/fixtures/*.tfopt.zip
+!tests/fixtures/variants/*.tfopt.zip

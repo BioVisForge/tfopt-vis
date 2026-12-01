@@ -1,0 +1,39 @@
+\providecommand{\tovdatadir}{.}% set this to the folder of this file when you \input it from elsewhere
+\begin{tikzpicture}
+\definecolor{OIskyblue}{HTML}{56B4E9}
+\definecolor{tovFF0000}{HTML}{FF0000}
+\definecolor{OIgreen}{HTML}{009E73}
+\useasboundingbox (0mm,0mm) rectangle (85mm,-52.66mm);
+\begin{axis}[tick align=outside, tick pos=left, major tick length=1mm, unbounded coords=jump, axis line style={draw=black!60}, tick style={draw=black!60}, grid style={draw=black!12}, clip mode=individual, axis on top=false, scale only axis, width=66.616mm, height=41.302mm, xmin=-0.3002281310061465, xmax=10, xtick={0,2,4,6,8,10}, xticklabels={{0},{2},{4},{6},{8},{10}}, scaled x ticks=false, xmajorgrids, ymin=0, ymax=2, ytick={0,0.5,1,1.5,2}, yticklabels={{0.0},{0.5},{1.0},{1.5},{2.0}}, scaled y ticks=false, ymajorgrids, xticklabel style={anchor=north, align=center, inner sep=0mm, yshift=-0.615mm, font=\fontsize{7}{8.4}\selectfont}, yticklabel style={anchor=east, inner sep=0.5mm, font=\fontsize{7}{8.4}\selectfont}, at={(14.932mm,-1.98mm)}, anchor=north west]
+\addplot[fill=OIskyblue, draw=none, fill opacity=0.4] table {
+x y
+0.0000000000000000 1.2000000000000000
+2.0000000000000000 1.7000000000000000
+4.0000000000000000 1.6000000000000001
+6.0000000000000000 1.3999999999999999
+8.0000000000000000 0.90000000000000002
+8.0000000000000000 0.50000000000000000
+6.0000000000000000 1.0000000000000000
+4.0000000000000000 1.1000000000000001
+2.0000000000000000 1.2000000000000000
+0.0000000000000000 0.80000000000000004
+} -- cycle;
+\addplot[no markers, color=tovFF0000, line width=0.40pt, dash pattern=on 2.00pt off 1.50pt] table {
+x y
+0.0000000000000000 1.0000000000000000
+10.000000000000000 1.0000000000000000
+nan nan
+};
+\addplot[only marks, mark=*, mark size=0.66mm, mark options={solid, fill=OIgreen, draw=OIgreen, line width=0.4pt}] table {
+x y
+0.0000000000000000 0.80000000000000004
+2.0000000000000000 1.2000000000000000
+4.0000000000000000 1.1000000000000001
+6.0000000000000000 1.0000000000000000
+8.0000000000000000 0.50000000000000000
+};
+\end{axis}
+\node[anchor=north, inner sep=0pt, font=\fontsize{8}{9.6}\selectfont] at (48.24mm,-48.926mm) {Time (min)};
+\node[rotate=90, anchor=center, inner sep=0pt, font=\fontsize{8}{9.6}\selectfont] at (6.826mm,-22.631mm) {Fold change};
+\end{tikzpicture}%
+

@@ -1,0 +1,58 @@
+{
+  "name": "tfopt-vis",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline single-file viewer, run comparison and what-if for TFOpt run bundles.",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/copy-demo.mjs",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:parity": "vitest run --config vitest.parity.config.ts",
+    "test:e2e": "playwright test --project=chromium --project=firefox",
+    "lint": "eslint .",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "validators": "node scripts/build-validators.mjs",
+    "predev": "node scripts/build-validators.mjs",
+    "prebuild": "node scripts/build-validators.mjs",
+    "prebuild:single": "node scripts/build-validators.mjs",
+    "pretest": "node scripts/build-validators.mjs",
+    "precheck": "node scripts/build-validators.mjs",
+    "pretest:e2e": "node scripts/build-validators.mjs",
+    "pretest:parity": "node scripts/build-validators.mjs",
+    "pretest:tikz": "node scripts/build-validators.mjs",
+    "test:tikz": "vitest run --config vitest.tikz.config.ts && node scripts/check-tikz.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "fflate": "0.8.3",
+    "hyparquet": "1.33.2",
+    "jspdf": "4.2.1",
+    "svelte": "5.59.2",
+    "svelteplot": "0.14.2",
+    "svg2pdf.js": "2.9.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@types/node": "24.19.4",
+    "eslint": "10.15.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.14.0",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2"
+  }
+}
