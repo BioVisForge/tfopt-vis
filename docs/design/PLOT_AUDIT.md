@@ -164,5 +164,5 @@ Status: **open** → **done (PR #n)**.
 | `diag-negative` | B19 | done (PR #12) |
 | `diag-other` | — (tables of a newer minor) | done (PR #12) |
 | Overview | D1, D2, D3 | done (PR #3, facts in PR #10) |
-| Compare | B22 | open |
-| What-if | B23 | open |
+| Compare | B22 | done (PR #15) |
+| What-if | B23 | done (PR #15) |

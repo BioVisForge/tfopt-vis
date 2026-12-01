@@ -2,11 +2,21 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "tfopt-vis: offline viewer for TFOpt run bundles"
 type: software
+version: "0.1.0"
+date-released: "2026-12-01"
 authors:
   - family-names: "Mishra"
     given-names: "Abhinav"
+    orcid: "https://orcid.org/0009-0005-3179-7408"
 repository-code: "https://github.com/BioVisForge/tfopt-vis"
 license: "BSD-3-Clause"
+url: "https://biovisforge.github.io/tfopt-vis/"
+references:
+  - type: software
+    title: "TFOpt"
+    repository-code: "https://github.com/bibymaths/TFOpt"
+    version: "0.2.0"
+    doi: "10.5281/zenodo.24690567"
 keywords:
   - "tfopt"
   - "transcription-factors"

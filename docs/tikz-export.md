@@ -23,18 +23,18 @@ The download is a zip:
 
 The panel *Other tables* has no plot and so no TikZ export; use its CSV.
 
-## Targets
+## One example per target
 
-Base size 8 pt.
+The same panel (TF × time activity A_i(t), TFOpt's synthetic example), base size 8 pt.
 
-| target | width × max height |
-|---|---|
-| Journal single column | 85 × 230 mm |
-| Journal double column | 178 × 230 mm |
-| A4 portrait (text area) | 160 × 247 mm |
-| A4 landscape (text area) | 247 × 160 mm |
-| Slide 16:9 | 160 × 90 mm |
-| Custom | your width × height (here 120 × 90 mm) |
+| target | width × max height | example |
+|---|---|---|
+| Journal single column | 85 × 230 mm | ![single column](img/tikz/act-heatmap-single.png) |
+| Journal double column | 178 × 230 mm | ![double column](img/tikz/act-heatmap-double.png) |
+| A4 portrait (text area) | 160 × 247 mm | ![A4 portrait](img/tikz/act-heatmap-a4portrait.png) |
+| A4 landscape (text area) | 247 × 160 mm | ![A4 landscape](img/tikz/act-heatmap-a4landscape.png) |
+| Slide 16:9 | 160 × 90 mm | ![slide](img/tikz/act-heatmap-slide.png) |
+| Custom | your width × height (here 120 × 90 mm) | ![custom](img/tikz/act-heatmap-custom.png) |
 
 The height follows the content up to the maximum. If the content needs more, the file is still written and the
 caption says so.

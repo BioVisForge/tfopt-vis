@@ -30,11 +30,13 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto(APP)
     await page.evaluate((t) => localStorage.setItem('tov.theme', t), theme)
     await page.reload()
-    await openZip(page, 'synthetic')
+    await openZip(page, 'synthetic', 'synthetic-none')
     await waitVerified(page)
-    for (const s of ['overview', ...PANEL_SECTIONS]) {
+    for (const s of ['overview', ...PANEL_SECTIONS, 'compare', 'whatif']) {
       await goSection(page, s)
-      if (s !== 'overview') await renderSectionPanels(page)
+      if (s === 'compare') await expect(page.locator('[data-testid=compare-ready]')).toBeVisible({ timeout: 60_000 })
+      else if (s === 'whatif') await expect(page.locator('[data-testid=whatif-check]')).toBeVisible({ timeout: 60_000 })
+      else if (s !== 'overview') await renderSectionPanels(page)
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('.svelteplot svg').analyze()
       const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       expect(bad.map((v) => `${s}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target}`)).toEqual([])
