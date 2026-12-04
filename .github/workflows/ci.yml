@@ -46,7 +46,7 @@ jobs:
           echo "dist-single/index.html: $bytes bytes" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$bytes" -le 2500000
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: dist-single, path: dist-single/index.html }
 
   e2e:
@@ -62,7 +62,7 @@ jobs:
       - name: Pages build (for the Pages demo test)
         run: npm run build
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-results, path: test-results }
 
@@ -85,7 +85,7 @@ jobs:
         run: npx playwright test tests/e2e/tikz.spec.ts --project=chromium
       - name: No overlapping labels at any target; compile and check every PDF
         run: npm run test:tikz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: tikz-failures
