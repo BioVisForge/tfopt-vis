@@ -4,6 +4,7 @@ import type { PanelDef } from '../panels/types'
 import { PANELS } from '../panels/registry'
 import { availability } from '../panels/availability'
 import { app } from '../ui/state.svelte'
+import { restrictions } from '../derive/provenance'
 import { download } from './figure'
 import { exportTarget, type Format, type ExportFile } from './formats'
 import { FitError, type FitIssue } from './compose'
@@ -33,6 +34,7 @@ export function panelTarget(def: PanelDef, b: LoadedBundle): ExportTarget {
     bundleIds: [b.meta.bundleId],
     commits: [producerOf(b)],
     unverified: !b.verified,
+    restrictions: restrictions(b.meta),
     units: unitsFor(def, b),
     tikz: def.tikz,
   }

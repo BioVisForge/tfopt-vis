@@ -8,6 +8,8 @@
   import { fmt } from '../panels/common'
   import { PANELS } from '../panels/registry'
   import { availability } from '../panels/availability'
+  import { shownSetting } from '../derive/provenance'
+  import NetworkProvenance from './NetworkProvenance.svelte'
   import { overviewFacts, type OverviewFacts } from '../derive/overview'
 
   let { bundle }: { bundle: LoadedBundle } = $props()
@@ -29,7 +31,10 @@
     if (!p) return
     bundle.text(p).then((t) => (logText = t))
   })
-  const configRows = $derived(Object.entries(m.config).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)]))
+  const configRows = $derived(Object.entries(m.config).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(shownSetting(v))]))
+  const provFiles = $derived(m.files.filter((f) => f.kind === 'provenance'))
+  /** 1.1 also lists the files the user gave. */
+  const inputs = $derived([...m.sourceInputs.map((i) => ({ ...i, stage: 'as given' })), ...m.inputs.map((i) => ({ ...i, stage: 'as read by the model' }))])
   const unavailable = $derived(PANELS.filter((p) => !availability(p, bundle).ok))
 </script>
 
@@ -101,11 +106,12 @@
     <h2>Panels not available for this bundle</h2>
     <ul class="na">{#each unavailable as p}<li><b>{p.title}</b>: {availability(p, bundle).reason}</li>{/each}</ul>
   {/if}
+  <NetworkProvenance {bundle} />
   <h2>Provenance</h2>
   <details data-testid="ov-inputs" open>
-    <summary>Inputs ({m.inputs.length})</summary>
-    <table class="tbl"><thead><tr><th scope="col">input</th><th scope="col">bytes</th><th scope="col">sha256</th><th scope="col">in bundle</th></tr></thead>
-      <tbody>{#each m.inputs as i}<tr><th scope="row">{i.name}</th><td>{i.bytes ?? '—'}</td><td><code title={i.sha256}>{i.sha256.slice(0, 16)}…</code></td><td>{i.copied ? i.path : 'no (recorded by sha256 only)'}</td></tr>{/each}</tbody>
+    <summary>Inputs ({inputs.length})</summary>
+    <table class="tbl"><thead><tr><th scope="col">input</th>{#if m.sourceInputs.length}<th scope="col">file</th>{/if}<th scope="col">bytes</th><th scope="col">sha256</th><th scope="col">in bundle</th></tr></thead>
+      <tbody>{#each inputs as i}<tr><th scope="row">{i.name}</th>{#if m.sourceInputs.length}<td>{i.stage}</td>{/if}<td>{i.bytes ?? '—'}</td><td><code title={i.sha256}>{i.sha256.slice(0, 16)}…</code></td><td>{i.copied ? i.path : m.network?.byReference && i.name === 'input4' ? 'no (referenced by sha256: the network is stored by reference)' : 'no (recorded by sha256 only)'}</td></tr>{/each}</tbody>
     </table>
   </details>
   {#if facts}
@@ -118,6 +124,10 @@
     <summary>Configuration ({configRows.length} settings) · seeds</summary>
     <p class="s">start seed {m.seeds.startSeed}, base seed {m.seeds.baseSeed}, starts {m.seeds.starts.join(', ')}; selected start {m.selectedStart ?? '—'}</p>
     <table class="tbl"><tbody>{#each configRows as [k, v]}<tr><th scope="row">{k}</th><td class="l">{v}</td></tr>{/each}</tbody></table>
+  </details>
+  <details data-testid="ov-files">
+    <summary>Provenance files ({provFiles.length})</summary>
+    <table class="tbl"><tbody>{#each provFiles as f}<tr><th scope="row">{f.path}</th><td>{f.bytes} bytes</td></tr>{/each}</tbody></table>
   </details>
   {#if logs.length}
     <details data-testid="ov-logs">

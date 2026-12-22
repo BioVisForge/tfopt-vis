@@ -1,4 +1,5 @@
 /** Export dialog settings, shared by all formats. */
+import { restrictionText } from '../derive/provenance'
 import type { TikzOptions } from '../tikz/options'
 export type SizePreset = 'single' | 'onehalf' | 'double' | 'poster' | 'custom'
 export const PRESETS: Record<Exclude<SizePreset, 'custom' | 'poster'>, { label: string; widthMm: number }> = {
@@ -122,11 +123,13 @@ export interface Provenance {
   bundleIds: string[]
   commits: string[]
   unverified?: boolean
+  /** licence limits of the source networks (derive/provenance.ts) */
+  restrictions?: string[]
   panelId: string
   viewerVersion: string
   exportDate: string
 }
 
 export function provenanceText(p: Provenance): string {
-  return `${p.unverified ? 'UNVERIFIED · ' : ''}bundle ${p.bundleIds.map((b) => b.slice(0, 14)).join(' vs ')} · ${p.commits.join(' vs ')} · panel ${p.panelId} · tfopt-vis ${p.viewerVersion}`
+  return `${p.unverified ? 'UNVERIFIED · ' : ''}bundle ${p.bundleIds.map((b) => b.slice(0, 14)).join(' vs ')} · ${p.commits.join(' vs ')} · panel ${p.panelId} · tfopt-vis ${p.viewerVersion}${p.restrictions?.length ? ` · ${restrictionText(p.restrictions)}` : ''}`
 }

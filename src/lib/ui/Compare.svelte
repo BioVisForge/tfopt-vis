@@ -81,6 +81,7 @@
   {#if cmp}
     <div data-testid="compare-ready">
       {#if !cmp.a.verified || !cmp.b.verified}<p class="err">A compared bundle is UNVERIFIED; the downloads say so.</p>{/if}
+      {#each cmp.warnings as w}<p class="warn" data-testid="compare-warning">{w}</p>{/each}
       <section class="box">
         <h3>Runs</h3>
         <table class="tbl" data-testid="compare-runs">
@@ -96,7 +97,7 @@
           </tbody>
         </table>
         <h4>Configuration differences ({cmp.configDiff.length})</h4>
-        {#if cmp.configDiff.length}<table class="tbl" data-testid="compare-config"><tbody>{#each cmp.configDiff as d}<tr><th scope="row">{d.key}</th><td>{d.a}</td><td>{d.b}</td></tr>{/each}</tbody></table>{:else}<p>None (same config_sha256: {cmp.sameConfig}).</p>{/if}
+        {#if cmp.configDiff.length}<table class="tbl" data-testid="compare-config"><tbody>{#each cmp.configDiff as d}<tr><th scope="row">{d.key}</th><td>{d.a}</td><td>{d.b}</td></tr>{/each}</tbody></table>{:else}<p>None{cmp.sameConfig ? '' : ' (config_sha256 differs: it also covers folder names)'}.</p>{/if}
       </section>
       <section class="box">
         <h3>Metrics (workbook Optimization Results)</h3>
@@ -155,6 +156,7 @@
 </section>
 
 <style>
+  .warn { background: var(--tov-warn-bg); color: var(--tov-warn-ink); border-left: 3px solid var(--tov-warn-border); padding: 6px 10px; margin: 4px 0; font-size: var(--tov-text-sm); }
   .sh { display: flex; gap: var(--tov-space-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--tov-space-3); }
   h1 { font-size: 1.35rem; margin: 0; }
   h3 { font-size: var(--tov-text-md); margin: var(--tov-space-4) 0 var(--tov-space-2); }

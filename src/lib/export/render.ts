@@ -24,6 +24,8 @@ export interface ExportTarget {
   commits: string[]
   /** Any source bundle was opened unverified: every export says so (decision 3). */
   unverified?: boolean
+  /** Licence limits of the source networks: every export repeats them. */
+  restrictions?: string[]
   /** CSV rows (the plotted data) and column units */
   report?: PanelReport
   units?: Record<string, string>

@@ -4,6 +4,7 @@ import { checkCanvasSize, physChunk, pngPixelSize, textChunk, withChunks } from 
 import { exportFilename, provenanceText, LAYOUT_PX_PER_MM, type ExportSettings, type Provenance } from './settings'
 import { fontBase64, FONT_FAMILY } from './fonts'
 import { resolveOptions } from '../tikz/options'
+import { restrictionText } from '../derive/provenance'
 import { NO_NAMES } from '../model/names'
 import type { LoadedBundle } from '../model/bundle'
 import { toCsv } from '../transforms/table'
@@ -20,7 +21,7 @@ export interface ExportFile {
 }
 
 export function provenanceOf(t: ExportTarget): Provenance {
-  return { bundleIds: t.bundleIds, commits: t.commits, unverified: !!t.unverified, panelId: t.id, viewerVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev', exportDate: new Date().toISOString() }
+  return { bundleIds: t.bundleIds, commits: t.commits, unverified: !!t.unverified, restrictions: t.restrictions, panelId: t.id, viewerVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev', exportDate: new Date().toISOString() }
 }
 
 export function rasterNote(r: Rendered, dpi: number): string[] {
@@ -75,6 +76,7 @@ export async function svgToPng(c: Composed, s: ExportSettings, prov: Provenance)
       textChunk('bundle_id', prov.bundleIds.join(' vs ')),
       textChunk('producer', prov.commits.join(' vs ')),
       ...(prov.unverified ? [textChunk('integrity', 'UNVERIFIED: a source bundle failed its integrity checks')] : []),
+      ...(prov.restrictions?.length ? [textChunk('Copyright', restrictionText(prov.restrictions)!)] : []),
       textChunk('panel_id', prov.panelId),
       textChunk('Software', `tfopt-vis ${prov.viewerVersion}`),
       textChunk('Comment', provenanceText(prov)),
@@ -121,6 +123,7 @@ export function csvWithHeader(t: ExportTarget, prov: Provenance, rows: Record<st
   const header = [
     ...(prov.unverified ? ['# UNVERIFIED: a source bundle failed its integrity checks and was opened unverified'] : []),
     `# tfopt-vis export: ${t.title}`,
+    ...(prov.restrictions?.length ? [`# ${restrictionText(prov.restrictions)}`] : []),
     `# panel_id: ${prov.panelId}`,
     `# bundle_id: ${prov.bundleIds.join(' vs ')}`,
     `# producer: ${prov.commits.join(' vs ')}`,

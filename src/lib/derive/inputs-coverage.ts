@@ -115,6 +115,8 @@ export interface ProvenanceInputs {
   input1: Input1Row[] | null
   input3: Map<string, Float64Array> | null
   input4: Edge[] | null
+  /** input4 is left out on purpose: the network is stored by reference (schema 1.1). */
+  byReference: boolean
   /** Why an input is unknown (absent or unreadable), one line each. */
   notes: string[]
 }
@@ -122,10 +124,11 @@ export interface ProvenanceInputs {
 /** The copied run inputs (provenance/inputs/input{1,3,4}.csv), each null when absent or unreadable. */
 export async function provenanceInputs(b: LoadedBundle): Promise<ProvenanceInputs> {
   const notes: string[] = []
+  const byReference = b.meta.network?.byReference ?? false
   const read = async <T>(name: string, parse: (t: string) => T): Promise<T | null> => {
     const path = `provenance/inputs/${name}.csv`
     if (!b.fileEntry(path)) {
-      notes.push(`${path} is not in this bundle.`)
+      notes.push(name === 'input4' && byReference ? `${path} is not in this bundle on purpose: the network is stored by reference (its licence or the study does not allow a copy).` : `${path} is not in this bundle.`)
       return null
     }
     try {
@@ -136,5 +139,5 @@ export async function provenanceInputs(b: LoadedBundle): Promise<ProvenanceInput
     }
   }
   const [input1, input3, input4] = await Promise.all([read('input1', readInput1), read('input3', readInput3), read('input4', readInput4)])
-  return { input1, input3, input4, notes }
+  return { input1, input3, input4, byReference, notes }
 }

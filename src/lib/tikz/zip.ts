@@ -1,3 +1,4 @@
+import { restrictionText } from '../derive/provenance'
 import { zipSync, strToU8 } from 'fflate'
 import type { ExportTarget, Rendered } from '../export/render'
 import { provenanceText, type Provenance } from '../export/settings'
@@ -55,6 +56,7 @@ export function tikzFiles(models: PlotModel[], t: Pick<ExportTarget, 'id' | 'tit
   const header = [
     ...(prov.unverified ? ['% UNVERIFIED: a source bundle failed its integrity checks and was opened unverified'] : []),
     `% tfopt-vis PGFPlots export: ${t.title}`,
+    ...(prov.restrictions?.length ? [`% ${restrictionText(prov.restrictions)}`] : []),
     `% panel_id: ${prov.panelId}`,
     `% bundle_id: ${prov.bundleIds.join(' vs ')}`,
     `% producer: ${prov.commits.join(' vs ')}`,
@@ -65,7 +67,7 @@ export function tikzFiles(models: PlotModel[], t: Pick<ExportTarget, 'id' | 'tit
     ...notes.map((n) => `% NOTE: ${n}`),
     '',
   ].join('\n')
-  const caption = [mathLabel(t.caption.replace(/\n/g, ' ')), ...notes.map(nameLabel), ...(prov.unverified ? ['UNVERIFIED data.'] : [])].join(' ')
+  const caption = [mathLabel(t.caption.replace(/\n/g, ' ')), ...notes.map(nameLabel), ...(prov.unverified ? ['UNVERIFIED data.'] : []), ...(prov.restrictions?.length ? [`${restrictionText(prov.restrictions)}.`] : [])].join(' ')
   const files: Record<string, string | Uint8Array> = {
     [`${stem}.tex`]: header + emitted.picture,
     [`${stem}-standalone.tex`]: standalone(stem, layout, header),

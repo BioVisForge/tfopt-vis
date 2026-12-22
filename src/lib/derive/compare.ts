@@ -7,6 +7,8 @@ import type { LoadedBundle } from '../model/bundle'
 import { Names } from '../model/names'
 import { alignParameters, type Alignment, type ParamDelta } from '../transforms/compare'
 import { bool, num, str } from '../transforms/table'
+import { hasPenalty, recordedLoss } from '../resim/penalty'
+import { restrictions, shownSetting } from './provenance'
 import { loadTargetPoints } from './targets'
 import { alphaLabel, betaLabel } from './starts'
 
@@ -22,6 +24,8 @@ export interface RunInfo {
   config: string
   verified: boolean
   selectedStart: number | null
+  /** Licence limits of the run's network. */
+  restrictions: string[]
 }
 
 export interface PairRow {
@@ -35,6 +39,8 @@ export interface Comparison {
   a: RunInfo
   b: RunInfo
   sameConfig: boolean
+  /** Differences that make parts of the comparison misleading. */
+  warnings: string[]
   configDiff: { key: string; a: string; b: string }[]
   params: Alignment<ParamDelta>
   fit: (PairRow & { target: string; time: number; observed: number | null })[]
@@ -60,6 +66,7 @@ const info = (b: LoadedBundle): RunInfo => ({
   config: b.meta.configSha256,
   verified: b.verified,
   selectedStart: b.meta.selectedStart,
+  restrictions: restrictions(b.meta),
 })
 const v = (x: number) => (Number.isFinite(x) ? x : null)
 const d = (a: number | null, b: number | null) => (a !== null && b !== null ? b - a : null)
@@ -86,6 +93,24 @@ async function passCount(b: LoadedBundle, table: string): Promise<string> {
   const t = await b.table(table)
   const p = bool(t, 'passed')
   return `${p.filter((x) => x === true).length}/${t.rows}`
+}
+
+/** Loss version as recorded, 1 before TFOpt 0.3.0; null when the record is missing. */
+async function lossVersion(b: LoadedBundle): Promise<unknown> {
+  const r = await recordedLoss(b)
+  return r ? (r.version ?? 1) : b.contract === '1.0' ? 1 : null
+}
+
+export async function comparisonWarnings(A: LoadedBundle, B: LoadedBundle): Promise<string[]> {
+  const out: string[] = []
+  if (hasPenalty(Number(A.meta.config.loss_type)) && hasPenalty(Number(B.meta.config.loss_type))) {
+    const [a, b] = await Promise.all([lossVersion(A), lossVersion(B)])
+    if (a !== b) out.push(`The objectives are not comparable: loss version ${a ?? 'not recorded'} in A, ${b ?? 'not recorded'} in B. TFOpt 0.3.0 (loss version 2) scales the β penalty of losses 5 and 6 by the variance of the observed series; earlier versions do not.`)
+  }
+  if (A.names.empty !== B.names.empty) out.push(`${A.names.empty ? 'B' : 'A'} names proteins by canonical id (bundle schema 1.1), ${A.names.empty ? 'A' : 'B'} by the names of its input files (1.0). Weights, targets and edges are paired by these names, so the same protein can appear as unpaired in both.`)
+  const na = A.meta.network, nb = B.meta.network
+  if (na && nb && na.edgesSha256 !== nb.edgesSha256) out.push(`The runs were fitted on different networks (edges_sha256 differs)${na.inputSha256 === nb.inputSha256 ? ', although both networks were built from the same entity list' : ''}. A difference in weights can come from the network.`)
+  return out
 }
 
 export async function compareRuns(A: LoadedBundle, B: LoadedBundle): Promise<Comparison> {
@@ -122,12 +147,13 @@ export async function compareRuns(A: LoadedBundle, B: LoadedBundle): Promise<Com
     { check: 'targets reproduced', a: A.hasTable('reconstruction') ? `${bool(await A.table('reconstruction'), 'reproduced').filter(Boolean).length}/${(await A.table('reconstruction')).rows}` : 'absent', b: B.hasTable('reconstruction') ? `${bool(await B.table('reconstruction'), 'reproduced').filter(Boolean).length}/${(await B.table('reconstruction')).rows}` : 'absent' },
   ]
   const ca = A.meta.config, cb = B.meta.config
-  const configDiff = [...new Set([...Object.keys(ca), ...Object.keys(cb)])].sort().filter((k) => JSON.stringify(ca[k]) !== JSON.stringify(cb[k])).map((k) => ({ key: k, a: JSON.stringify(ca[k]) ?? '—', b: JSON.stringify(cb[k]) ?? '—' }))
+  const configDiff = [...new Set([...Object.keys(ca), ...Object.keys(cb)])].sort().map((k) => ({ key: k, a: JSON.stringify(shownSetting(ca[k])) ?? '—', b: JSON.stringify(shownSetting(cb[k])) ?? '—' })).filter((x) => x.a !== x.b)
   const tA = new Set(sa.map((p) => p.key)), tB = new Set(sb.map((p) => p.key))
   return {
     a: info(A),
     b: info(B),
     sameConfig: A.meta.configSha256 === B.meta.configSha256,
+    warnings: await comparisonWarnings(A, B),
     configDiff,
     params,
     fit,
