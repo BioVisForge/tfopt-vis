@@ -17,8 +17,8 @@ TFOpt run  ──▶  run bundle (<run>.tfopt/ or <run>.tfopt.zip)  ──▶  t
 ```
 
 - **Producer:** [TFOpt](https://github.com/bibymaths/TFOpt) writes the run bundle.
-- **Contract:** the bundle is validated against `contracts/tfopt/1.0/` (`manifest.schema.json`, `tables.json`),
-  vendored unchanged from TFOpt's `v0.2.0` release tag. Null means missing, never 0.
+- **Contract:** the bundle is validated against the contract of its own schema version (`manifest.schema.json`,
+  `tables.json`): `contracts/tfopt/1.0/` from TFOpt's `v0.2.0` release tag, `1.1/` from `v0.3.0`, both unchanged. Null means missing, never 0.
 - **Stack** (as kinopt-vis): Svelte 5, SveltePlot, Vite; built into one offline HTML file; ajv (schema validation),
   fflate (zip), hyparquet (Parquet), jsPDF + svg2pdf.js (vector PDF).
 
@@ -31,8 +31,9 @@ TFOpt run  ──▶  run bundle (<run>.tfopt/ or <run>.tfopt.zip)  ──▶  t
   draw ([plotting audit](docs/design/PLOT_AUDIT.md)), plus new ones: which series each TF uses and how input1 is taken
   at the RNA times, per-target R², β splits set by the regulariser rather than the data, KKT per start, negative
   predictions.
-- The TFOpt model recomputed in the browser, parity-tested against TFOpt 0.2.0 (every table within 1e-12): what-if
+- The TFOpt model recomputed in the browser, parity-tested against TFOpt 0.2.0 and 0.3.0 (every table within 1e-12): what-if
   α / β edits, TF knockouts, other starts, transforms.
+- Gene symbols for the accessions of schema 1.1; the network's sources, licences and signs.
 - Run comparison, exports (PNG, SVG, PDF, CSV, TikZ) with provenance, themes, command palette, keyboard access.
 - LaTeX-ready [TikZ / PGFPlots export](docs/tikz-export.md) of every plot panel.
 

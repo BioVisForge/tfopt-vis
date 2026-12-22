@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "tfopt-vis: offline viewer for TFOpt run bundles"
 type: software
-version: "0.1.0"
-date-released: "2026-12-01"
+version: "0.3.0"
+date-released: "2026-12-22"
 authors:
   - family-names: "Mishra"
     given-names: "Abhinav"
@@ -15,7 +15,7 @@ references:
   - type: software
     title: "TFOpt"
     repository-code: "https://github.com/bibymaths/TFOpt"
-    version: "0.2.0"
+    version: "0.3.0"
     doi: "10.5281/zenodo.24690567"
 keywords:
   - "tfopt"

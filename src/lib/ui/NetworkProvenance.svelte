@@ -48,6 +48,6 @@
   .s { font-size: var(--tov-text-xs); color: var(--tov-ink-2); margin: 4px 0; }
   .tbl { border-collapse: collapse; background: var(--tov-surface); border: 1px solid var(--tov-border); font-size: var(--tov-text-sm); margin: 6px 0; }
   .tbl th, .tbl td { padding: 4px 12px; text-align: left; border-bottom: 1px solid var(--tov-border); vertical-align: top; }
-  .limit { display: inline-block; background: var(--tov-warn-bg); color: var(--tov-warn-ink); border: 1px solid var(--tov-warn-border); border-radius: 999px; padding: 1px 10px; font-size: var(--tov-text-sm); }
+  .limit { display: inline-block; margin-right: 6px; background: var(--tov-warn-bg); color: var(--tov-warn-ink); border: 1px solid var(--tov-warn-border); border-radius: 999px; padding: 1px 10px; font-size: var(--tov-text-sm); }
   p { font-size: var(--tov-text-sm); }
 </style>

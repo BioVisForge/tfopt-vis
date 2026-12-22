@@ -5,19 +5,25 @@ results (`tfopt run`, `tfopt-local`, `tfopt.api.run`; or later with `tfopt bundl
 reference is its documentation page "Run bundle" (`docs/Documentation/bundle.md` in the TFOpt repository). This page
 says what tfopt-vis does with each part.
 
-The contract tfopt-vis validates against is vendored unchanged in [`contracts/tfopt/1.0/`](../contracts/tfopt/1.0)
-(`manifest.schema.json`, `tables.json`), from TFOpt's `v0.2.0` release tag ([SOURCE.md](../contracts/tfopt/1.0/SOURCE.md)).
+The contracts tfopt-vis validates against are vendored unchanged (`manifest.schema.json`, `tables.json`). Each bundle is
+checked against its own version:
+
+| Bundle schema | Written by | Contract |
+|---|---|---|
+| 1.0 | TFOpt 0.2.0 | [`contracts/tfopt/1.0/`](../contracts/tfopt/1.0) from `v0.2.0` ([SOURCE.md](../contracts/tfopt/1.0/SOURCE.md)) |
+| 1.1 | TFOpt 0.3.0 | [`contracts/tfopt/1.1/`](../contracts/tfopt/1.1) from `v0.3.0` ([SOURCE.md](../contracts/tfopt/1.1/SOURCE.md)) |
 
 ## Layout
 
 ```text
 <run>.tfopt/
 ├── manifest.json                 checked first (schema, version, files with sha256 and size)
-├── tables/<table>.parquet        28 tables (7 core), checked against tables.json
+├── tables/<table>.parquet        28 tables (7 core; 1.1: 29 and 8), checked against tables.json
 ├── resim/tf_series.parquet       the series the model used, on the RNA grid  ─┐ the model in the browser
 ├── resim/model.json              equation and prediction transform            ─┘ (what-if, checks)
 ├── arrays/multistart_params.npy  every start's parameter vector
-└── provenance/                   run_config.json, config_resolved.json, diagnostics.json, logs/, inputs/*.csv, workbook
+└── provenance/                   run_config.json, config_resolved.json, diagnostics.json, logs/, inputs/, workbook;
+                                  1.1 also: network/, General/
 ```
 
 tfopt-vis finds the bundle root by `manifest.json` (a folder, or the shortest path ending in `manifest.json` in a zip),
@@ -29,7 +35,7 @@ so a zip with an extra top folder opens too.
 |---|---|
 | `manifest.json` against `manifest.schema.json` (precompiled, no `eval`) | refused |
 | `bundle_schema` major version supported (1.x); a newer minor opens with a notice | refused (unsupported major) |
-| core tables present (`edge_weights`, `regulator_weights`, `observed`, `estimated`, `residuals`, `multistart`, `metrics`) | refused |
+| core tables present (`edge_weights`, `regulator_weights`, `observed`, `estimated`, `residuals`, `multistart`, `metrics`; 1.1 also `entities`) | refused |
 | every listed file present, with the manifest's sha256 and size | refused, with **Open unverified** |
 | every table's Parquet column types are the contract dtypes and non-nullable columns have no null (from the Parquet metadata; nothing is decoded) | refused, with **Open unverified** |
 | a file present but not listed | warning |
@@ -61,17 +67,35 @@ boolean and string nulls stay null.
 TFOpt copies inputs up to 50 MB into `provenance/inputs/`; larger ones are recorded by sha256 only, and the two
 panels that need them say so.
 
+## What schema 1.1 adds
+
+| Part | Used for |
+|---|---|
+| `entities`, `edge_weights.target_gene` / `tf_gene` | `mrna` and `tf` hold UniProt accessions; text shows the gene symbol. No symbol: the id. A symbol shared by several ids: "symbol (id)". Joins, selection and URLs use ids. A TF that TFOpt excluded has no symbol in these tables, so its id is shown. |
+| `edge_weights.network_sign` | the sign recorded in the source network (0: none), as `sign_in_network` in the network panel's data. The fitted sign is separate. |
+| manifest `network_provenance` | Overview "Network"; licence limits are repeated in every export |
+| `storage = "reference"` | the network's files and `input4.csv` are left out on purpose, so excluded edges are not known |
+| manifest `identifiers.unresolved` | "Not mapped" in Inputs & coverage |
+| manifest `time`, `values`, `study` | units and value types as declared. Tables stay in minutes and linear fold changes. |
+| manifest `source_inputs` | the files as given, beside `inputs`, the files as read |
+| manifest `weight_signs` | text of the α / β weights section |
+| `run_config.json` `loss` (or `diagnostics.json`) | `loss_version` and `penalty_scale` of the objective |
+
+TFOpt 0.2.0 and 0.3.0 can record absolute folder paths (`config`, `run_config.json`, logs). tfopt-vis shows the last part of
+such a setting, but the log is shown as it is.
+
 ## The model tfopt-vis recomputes
 
-TFOpt 0.2.0's model, reimplemented and parity-tested (`tests/parity`, every table within 1e-12 relative):
+TFOpt's model, reimplemented and parity-tested (`tests/parity`, every table within 1e-12 relative):
 
 - TF activity A_i(t) = β_i0·X_i(t) + Σ_s β_is·S_is(t). X_i is the TF's input1 protein row, else its input3 mRNA
   (the Beta sheet's `Source` column); S_is are its own input1 sites. input1 (MS grid) is taken at the RNA times by
   copying the value where the grids share a time and by PCHIP interpolation otherwise (`ms_alignment = by_time`).
 - Prediction of target j: transform(Σ_i α_ji·A_i(t)), transform = clip (max(0, x)), none or softplus.
 - α ∈ [0, 1] with Σα = 1 per target; β ∈ [lower, upper] with Σβ = 1 per TF.
-- Objective: mean over targets × RNA times of the loss of the residual (loss_type 0–6) plus, for loss 5, λ1·Σ|β| +
-  λ2·Σβ² (λ1 = λ2 = 1e-6; loss 6: λ1·Σβ²).
+- Objective: mean over targets × RNA times of the loss of the residual (loss_type 0–6) plus, for loss 5, s·(λ1·Σ|β| +
+  λ2·Σβ²) (λ1 = λ2 = 1e-6; loss 6: s·λ1·Σβ²). s is `penalty_scale` for `loss_version` 2 (TFOpt 0.3.0): the mean over the
+  targets of the variance over time of the observed series. Without a `loss_version` s = 1. What-if keeps s.
 - Analyses as `tfopt.fitanalysis.regulatory.analyze`: AUC by the trapezoid rule over minutes; windows of the first 3,
   the last 3 and the remaining RNA times; knockouts remove one TF from one target with fixed parameters (no refit),
   ΔAUC = AUC(baseline − knockout), positive when the TF raises the target.
