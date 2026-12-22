@@ -23,20 +23,18 @@ test.beforeAll(async () => {
 })
 test.afterAll(() => server?.close())
 
-test('the Pages demo opens the synthetic bundle from its own origin and requests nothing else', async ({ page }) => {
-  const errors = watchErrors(page)
-  const foreign: string[] = []
-  page.on('request', (r) => {
-    if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) foreign.push(r.url())
+// a fresh page per bundle: leaving a page that is still loading makes Firefox report aborted requests
+for (const [demo, shown, text] of [['synthetic', 'ov-transform', 'clip'], ['synthetic-0.3.0', 'ov-network', 'Scores are not used as weights']])
+  test(`the Pages demo opens ${demo} from its own origin and requests nothing else`, async ({ page }) => {
+    const errors = watchErrors(page)
+    const foreign: string[] = []
+    page.on('request', (r) => {
+      if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) foreign.push(r.url())
+    })
+    await page.goto(base)
+    await page.click(`[data-testid="demo-${demo}"]`)
+    await expect(page.locator('[data-testid=verify-badge][data-state=verified]')).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator(`[data-testid=${shown}]`)).toContainText(text)
+    expect(foreign).toEqual([])
+    expect(errors).toEqual([])
   })
-  await page.goto(base)
-  await page.click('[data-testid=demo-synthetic]')
-  await expect(page.locator('[data-testid=verify-badge][data-state=verified]')).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('[data-testid=ov-transform]')).toHaveText('clip')
-  await page.goto('about:blank')
-  await page.goto(base)
-  await page.click('[data-testid="demo-synthetic-0.3.0"]')
-  await expect(page.locator('[data-testid=ov-network]')).toBeVisible({ timeout: 30_000 })
-  expect(foreign).toEqual([])
-  expect(errors).toEqual([])
-})
