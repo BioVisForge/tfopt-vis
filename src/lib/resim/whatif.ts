@@ -48,7 +48,7 @@ function fitOf(m: Model, r: ResimBundle): Fit | null {
   const pred = Float64Array.from(m.targets.flatMap((t) => Array.from(t.prediction)))
   if (obs.some((v) => !Number.isFinite(v)) || pred.some((v) => !Number.isFinite(v))) return null
   const f = fitMetrics(obs, pred)
-  return { sse: f.SSE, rmse: f.RMSE, r2: f.R2, objective: objective(obs, pred, m.input.betas.map((b) => b.beta), r.lossType) }
+  return { sse: f.SSE, rmse: f.RMSE, r2: f.R2, objective: objective(obs, pred, m.input.betas.map((b) => b.beta), r.lossType, r.penalty.scale) }
 }
 
 export function runWhatIf(r: ResimBundle, edits: Edit[], params: StartParam[] = []): WhatIfResult {

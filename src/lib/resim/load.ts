@@ -5,6 +5,7 @@
 import type { LoadedBundle } from '../model/bundle'
 import { num, str } from '../transforms/table'
 import { Model, seriesKey, type ModelInput, type Transform } from './engine'
+import { loadPenalty, type Penalty } from './penalty'
 import { observedOrder } from '../derive/starts'
 
 export interface ResimBundle {
@@ -18,6 +19,8 @@ export interface ResimBundle {
   estimated: Map<string, Float64Array>
   bounds: { lower: number; upper: number }
   lossType: number
+  /** Scale of the β penalty (losses 5 and 6). */
+  penalty: Penalty
   /** Problems found (e.g. tf_series times differ from manifest.config.time_points). */
   notes: string[]
 }
@@ -72,11 +75,13 @@ export function loadResim(b: LoadedBundle): Promise<ResimBundle> {
       const transform = (model.transform ?? b.meta.modelVariant ?? 'clip') as Transform
       const input: ModelInput = { time, targets: observedOrder(obs), edges, betas, series, transform }
       const c = b.meta.config
+      const lossType = Number(c.loss_type ?? 0)
+      const penalty = await loadPenalty(b, lossType)
       return {
         input, transform, model: new Model(input), sources,
         observed: await seriesOf(b, 'observed', time), estimated: await seriesOf(b, 'estimated', time),
         bounds: { lower: Number(c.lower_bound ?? -4), upper: Number(c.upper_bound ?? 4) },
-        lossType: Number(c.loss_type ?? 0), notes,
+        lossType, penalty, notes: penalty.reason ? [...notes, penalty.reason] : notes,
       }
     })()
     cache.set(b, p)

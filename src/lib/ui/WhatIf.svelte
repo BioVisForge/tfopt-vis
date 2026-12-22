@@ -137,6 +137,7 @@
     </ol>
     <p><button onclick={() => (edits = [])} disabled={!edits.length}>Reset</button> <button onclick={csv} data-testid="whatif-csv">Changes (CSV)</button></p>
     {#if result.violations.length}<div class="warn" data-testid="whatif-violations"><b>Outside TFOpt’s constraints</b> (the fit never produces these weights):<ul>{#each result.violations.slice(0, 8) as v}<li>{v}</li>{/each}</ul></div>{/if}
+    {#if res.penalty.reason}<p class="warn" data-testid="whatif-penalty">{res.penalty.reason}</p>{/if}
     {#if result.fit}
       <table class="tbl" data-testid="whatif-fit"><thead><tr><th></th><th scope="col">SSE</th><th scope="col">RMSE</th><th scope="col">R² (pooled, as TFOpt)</th><th scope="col">objective (loss {res.lossType}: {LOSS_TYPES[res.lossType] ?? '?'})</th><th scope="col">of which β regulariser</th></tr></thead>
         <tbody><tr><th scope="row">baseline</th><td>{fmt(result.fit.baseline.sse, 5)}</td><td>{fmt(result.fit.baseline.rmse, 4)}</td><td>{fmt(result.fit.baseline.r2, 4)}</td><td>{fmt(result.fit.baseline.objective.total, 5)}</td><td>{fmt(result.fit.baseline.objective.regularization, 3)}</td></tr>

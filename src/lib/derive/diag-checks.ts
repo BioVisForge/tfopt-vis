@@ -11,7 +11,7 @@ export interface StartObjective {
   start: number
   /** Mean loss over targets × RNA times, recomputed. */
   data: number
-  /** λ1·Σ|β| + λ2·Σβ² (loss 5), λ1·Σβ² (loss 6), else 0. */
+  /** s·(λ1·Σ|β| + λ2·Σβ²) (loss 5), s·λ1·Σβ² (loss 6), else 0; NaN when the scale s is not known. */
   regularization: number
   total: number
   /** multistart.objective (null when missing). */
@@ -37,7 +37,7 @@ export function startObjectives(r: ResimBundle, params: StartParam[], starts: { 
     try {
       const m = new Model(withStart(r.input, params, s.start))
       const pred = Float64Array.from(m.targets.flatMap((t) => Array.from(t.prediction)))
-      o = objective(obs, pred, m.input.betas.map((x) => x.beta), r.lossType)
+      o = objective(obs, pred, m.input.betas.map((x) => x.beta), r.lossType, r.penalty.scale)
     } catch {
       // a start without parameters keeps NaN (shown as missing)
     }

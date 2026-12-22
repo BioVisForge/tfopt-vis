@@ -9,8 +9,8 @@
  * with x_t the TF's component series at time t, j its targets, raw the summed prediction before the transform,
  * f′ = 1 ('none'), 1[raw > 0] ('clip'), sigmoid(raw) ('softplus'), N = targets × RNA times. Σβ = 1 fixes one
  * direction, so H is projected onto the sum-zero subspace and its smallest eigenvalue λ_min is the curvature along the
- * least determined split. The regulariser adds ρ = 2·λ2 (loss 5: λ1·Σ|β| + λ2·Σβ², |β| has no curvature) or 2·λ1
- * (loss 6: λ1·Σβ²) in every direction, 0 otherwise. For 'none' H is the exact Hessian of the data term; for clip /
+ * least determined split. The regulariser adds ρ = 2·s·λ2 (loss 5: s·(λ1·Σ|β| + λ2·Σβ²), |β| has no curvature) or 2·s·λ1
+ * (loss 6: s·λ1·Σβ²), s the penalty scale (resim/penalty.ts), in every direction, 0 otherwise. For 'none' H is the exact Hessian of the data term; for clip /
  * softplus it drops the f″ term (the Gauss–Newton approximation), which vanishes at a perfect fit.
  */
 import { Model, LAM1, LAM2, seriesKey } from '../resim/engine'
@@ -31,9 +31,9 @@ export interface BetaSplit {
   /** Smallest eigenvalue of H on the sum-zero subspace, and its direction in β space (unit length). */
   lambdaMin: number
   direction: number[]
-  /** Regulariser curvature (same in every direction). */
+  /** Regulariser curvature (same in every direction); NaN when the penalty scale is not known. */
   rho: number
-  /** λ_min / ρ (null when ρ = 0). */
+  /** λ_min / ρ (null when ρ = 0 or not known). */
   ratio: number | null
   /** ‖β − mean(β)·1‖₂: distance from the equal split with the same Σβ (the minimum-norm split the L2 term favours). */
   distEqual: number
@@ -42,9 +42,9 @@ export interface BetaSplit {
   notDetermined: boolean
 }
 
-/** Curvature of the β regulariser for a loss type (TFOpt's minfn: λ1 = λ2 = 1e-6). */
-export function regulariserCurvature(lossType: number): number {
-  return lossType === 5 ? 2 * LAM2 : lossType === 6 ? 2 * LAM1 : 0
+/** Curvature of the β regulariser for a loss type (TFOpt's minfn: λ1 = λ2 = 1e-6) and penalty scale (NaN: not known). */
+export function regulariserCurvature(lossType: number, scale: number | null): number {
+  return lossType === 5 ? 2 * LAM2 * (scale ?? NaN) : lossType === 6 ? 2 * LAM1 * (scale ?? NaN) : 0
 }
 
 export function transformSlope(raw: number, transform: string): number {
@@ -60,11 +60,11 @@ export const NULL_REL = 1e-12
  * One row per TF with at least two components that have a series, in regulator_weights order. `threshold`: flag
  * "set by the regulariser" when ρ > 0 and λ_min < threshold · ρ.
  */
-export function betaSplits(model: Model, lossType: number, threshold = 10): BetaSplit[] {
+export function betaSplits(model: Model, lossType: number, scale: number | null, threshold = 10): BetaSplit[] {
   const { input } = model
   const n = model.n
   const N = input.targets.length * n
-  const rho = regulariserCurvature(lossType)
+  const rho = regulariserCurvature(lossType, scale)
   const basisCache = new Map<number, number[][]>()
   const out: BetaSplit[] = []
   for (const s of model.tfs.values()) {
