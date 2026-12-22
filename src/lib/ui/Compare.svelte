@@ -10,9 +10,13 @@
   import { deltasCsv, reportHtml } from '../compare/report'
   import { download } from '../export/figure'
   import { fmt, symlogTicks, fineTick } from '../panels/common'
+  import { NO_NAMES } from '../model/names'
+  import { setNames } from '../plot/context'
   import { loadTargetPoints, type TargetPoint } from '../derive/targets'
 
   let cmp = $state.raw<Comparison | null>(null)
+  const names = $derived(cmp?.names ?? NO_NAMES)
+  setNames(() => names)
   let error = $state<string | null>(null)
   let root: HTMLElement | undefined = $state()
   let topN = $state(30)
@@ -77,6 +81,7 @@
   {#if cmp}
     <div data-testid="compare-ready">
       {#if !cmp.a.verified || !cmp.b.verified}<p class="err">A compared bundle is UNVERIFIED; the downloads say so.</p>{/if}
+      {#each cmp.warnings as w}<p class="warn" data-testid="compare-warning">{w}</p>{/each}
       <section class="box">
         <h3>Runs</h3>
         <table class="tbl" data-testid="compare-runs">
@@ -88,11 +93,11 @@
             <tr><th scope="row">method / starts / loss</th><td>{cmp.a.method} / {cmp.a.nStarts} / {cmp.a.loss}</td><td>{cmp.b.method} / {cmp.b.nStarts} / {cmp.b.loss}</td></tr>
             <tr><th scope="row">selected start</th><td>{cmp.a.selectedStart}</td><td>{cmp.b.selectedStart}</td></tr>
             {#each cmp.checks as c}<tr><th scope="row">{c.check}</th><td>{c.a}</td><td>{c.b}</td></tr>{/each}
-            <tr><th scope="row">weights paired</th><td colspan="2">{cmp.params.mode}: {cmp.params.reason}{cmp.params.onlyA.length || cmp.params.onlyB.length ? ` Only in A: ${cmp.params.onlyA.join(', ') || 'none'}; only in B: ${cmp.params.onlyB.join(', ') || 'none'}.` : ''}</td></tr>
+            <tr><th scope="row">weights paired</th><td colspan="2">{cmp.params.mode}: {cmp.params.reason}{cmp.params.onlyA.length || cmp.params.onlyB.length ? ` Only in A: ${names.text(cmp.params.onlyA.join(', ')) || 'none'}; only in B: ${names.text(cmp.params.onlyB.join(', ')) || 'none'}.` : ''}</td></tr>
           </tbody>
         </table>
         <h4>Configuration differences ({cmp.configDiff.length})</h4>
-        {#if cmp.configDiff.length}<table class="tbl" data-testid="compare-config"><tbody>{#each cmp.configDiff as d}<tr><th scope="row">{d.key}</th><td>{d.a}</td><td>{d.b}</td></tr>{/each}</tbody></table>{:else}<p>None (same config_sha256: {cmp.sameConfig}).</p>{/if}
+        {#if cmp.configDiff.length}<table class="tbl" data-testid="compare-config"><tbody>{#each cmp.configDiff as d}<tr><th scope="row">{d.key}</th><td>{d.a}</td><td>{d.b}</td></tr>{/each}</tbody></table>{:else}<p>None{cmp.sameConfig ? '' : ' (config_sha256 differs: it also covers the folders of paths, which are not compared here)'}.</p>{/if}
       </section>
       <section class="box">
         <h3>Metrics (workbook Optimization Results)</h3>
@@ -125,7 +130,7 @@
         </div>
       </section>
       <section class="box">
-        <h3>Fit of a target mRNA: A vs B ({fitRows[0]?.target ?? '—'})</h3>
+        <h3>Fit of a target mRNA: A vs B ({names.label(fitRows[0]?.target ?? '—')})</h3>
         <div data-figure="fit">
           <Plot height={240} grid x={{ type: 'symlog', ticks: symlogTicks(Math.max(1, ...fitRows.map((r) => r.time))), label: 'Time (min), symlog' }} y={{ label: 'Level' }} color={{ scheme: { 'A estimated': '#0072B2', 'B estimated': '#D55E00', observed: '#1d2330', ...Object.fromEntries(others.map((o, i) => [o.label, ['#009E73', '#CC79A7', '#56B4E9', '#E69F00', '#999999'][i % 5]])) }, legend: true }}>
             <Line data={overlay} x="time" y="value" z="run" stroke="run" strokeWidth={1.2} strokeDasharray="2 2" />
@@ -133,7 +138,7 @@
             <Dot data={fitRows.filter((r) => r.observed !== null).map((r) => ({ time: r.time, value: r.observed, run: 'observed' }))} x="time" y="value" fill="run" symbol="square" r={3} />
           </Plot>
         </div>
-        <p class="hint">Choose the target mRNA in any section’s context bar.{others.length ? ` Dotted: ${others.length} further open bundle(s).` : ''}{cmp.targetsOnlyA.length || cmp.targetsOnlyB.length ? ` Targets only in A: ${cmp.targetsOnlyA.join(', ') || 'none'}; only in B: ${cmp.targetsOnlyB.join(', ') || 'none'}.` : ''}</p>
+        <p class="hint">Choose the target mRNA in any section’s context bar.{others.length ? ` Dotted: ${others.length} further open bundle(s).` : ''}{cmp.targetsOnlyA.length || cmp.targetsOnlyB.length ? ` Targets only in A: ${names.text(cmp.targetsOnlyA.join(', ')) || 'none'}; only in B: ${names.text(cmp.targetsOnlyB.join(', ')) || 'none'}.` : ''}</p>
       </section>
       <section class="box">
         <h3>Knockout effects: A vs B</h3>
@@ -151,6 +156,7 @@
 </section>
 
 <style>
+  .warn { background: var(--tov-warn-bg); color: var(--tov-warn-ink); border-left: 3px solid var(--tov-warn-border); padding: 6px 10px; margin: 4px 0; font-size: var(--tov-text-sm); }
   .sh { display: flex; gap: var(--tov-space-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--tov-space-3); }
   h1 { font-size: 1.35rem; margin: 0; }
   h3 { font-size: var(--tov-text-md); margin: var(--tov-space-4) 0 var(--tov-space-2); }

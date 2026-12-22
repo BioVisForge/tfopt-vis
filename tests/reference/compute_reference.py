@@ -2,7 +2,7 @@
 """Write tests/reference/scenarios.json: what-if scenarios computed by TFOpt's own analysis functions.
 
 For each scenario the α / β of a fixture bundle's workbook are edited (as tfopt-vis's `applyEdits` does, with the same
-floating-point operations), and TFOpt 0.2.0 computes the result with its own code:
+floating-point operations), and TFOpt computes the result with its own code:
 `tfopt.fitanalysis.regulatory.analyze` (TF activities, predictions, contributions, knockouts, dominance, loads) on the
 fixture's own inputs (provenance/inputs), and `tfopt.fitanalysis.metrics.fit_metrics` (fit of the prediction).
 tests/parity/whatif.test.ts compares tfopt-vis's engine with it (docs/design/MAPPING.md §4.3).
@@ -28,6 +28,8 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 FIX = Path(__file__).resolve().parent.parent / "fixtures"
+# Schema 1.0 bundles (TFOpt 0.2.0) and 1.1 bundles (0.3.0): the same functions of the installed TFOpt for both
+FIXTURES = ("synthetic", "synthetic-softplus", "synthetic-l2", "v1.1/synthetic", "v1.1/synthetic-l5")
 
 
 def read_bundle(path: Path, work: Path):
@@ -39,7 +41,12 @@ def read_bundle(path: Path, work: Path):
         (work / name).write_bytes(files[f"provenance/inputs/{name}"])
     manifest = json.loads(files["manifest.json"])
     params = pq.read_table(io.BytesIO(files["tables/multistart_parameters.parquet"])).to_pandas()
-    return manifest, files["provenance/tfopt_results.xlsx"], params
+    # schema 1.1: gene symbol -> id, so that the scenarios below can name genes
+    edges = pq.read_table(io.BytesIO(files["tables/edge_weights.parquet"])).to_pandas()
+    ids = {}
+    if "target_gene" in edges:
+        ids = {**dict(zip(edges["target_gene"], edges["mrna"])), **dict(zip(edges["tf_gene"], edges["tf"]))}
+    return manifest, files["provenance/tfopt_results.xlsx"], params, ids
 
 
 def renorm(values: list[float], k: int) -> list[float]:
@@ -157,14 +164,15 @@ def main() -> None:
 
     result = {"producer": f"tfopt {tfopt.__version__}", "functions": [
         "tfopt.fitanalysis.regulatory.analyze", "tfopt.fitanalysis.metrics.fit_metrics"], "scenarios": []}
-    for fixture in ("synthetic", "synthetic-softplus", "synthetic-l2"):
+    for fixture in FIXTURES:
         with tempfile.TemporaryDirectory(prefix="tfopt-reference-") as tmp:
             work = Path(tmp)
-            manifest, xlsx, params = read_bundle(FIX / f"{fixture}.tfopt.zip", work)
+            manifest, xlsx, params, ids = read_bundle(FIX / f"{fixture}.tfopt.zip", work)
             cfg = manifest["config"]
             base = load_workbook(io.BytesIO(xlsx).getvalue(), cfg["time_points"])
             starts = sorted(int(s) for s in params["start"].unique())
             for name, edits, renormalize in scenarios_for(fixture, starts):
+                edits = [{k: ids.get(v, v) if k in ("mrna", "tf") else v for k, v in e.items()} for e in edits]
                 alpha, beta, transform = apply_edits(base.alpha, base.beta, edits, params)
                 wb = dataclasses.replace(base, alpha=alpha, beta=beta,
                                          prediction_transform=transform or base.prediction_transform)

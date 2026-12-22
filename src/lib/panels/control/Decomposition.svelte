@@ -49,7 +49,7 @@
   const observed = $derived(series(tabs?.obs, 'observed'))
   const estimated = $derived(series(tabs?.est, 'estimated'))
   const transform = $derived(String(bundle.meta.modelVariant ?? bundle.meta.config.prediction_transform ?? 'clip'))
-  const shown = $derived(contrib.filter((c) => c.rank <= topk && c.value !== null).map((c) => ({ ...c, series: `${c.tf} (rank ${c.rank})` })))
+  const shown = $derived(contrib.filter((c) => c.rank <= topk && c.value !== null).map((c) => ({ ...c, series: `${bundle.names.label(c.tf)} (rank ${c.rank})` })))
   const tmax = $derived(Math.max(1, ...contrib.map((r) => r.time), ...observed.map((r) => r.time)))
   $effect(() => {
     report.rows = [

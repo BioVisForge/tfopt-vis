@@ -4,6 +4,9 @@ import { checkCanvasSize, physChunk, pngPixelSize, textChunk, withChunks } from 
 import { exportFilename, provenanceText, LAYOUT_PX_PER_MM, type ExportSettings, type Provenance } from './settings'
 import { fontBase64, FONT_FAMILY } from './fonts'
 import { resolveOptions } from '../tikz/options'
+import { restrictionText } from '../derive/provenance'
+import { NO_NAMES } from '../model/names'
+import type { LoadedBundle } from '../model/bundle'
 import { toCsv } from '../transforms/table'
 import { span, spanAsync } from '../perf/spans'
 import { panelViews, viewCaption } from '../plot/zoom/views'
@@ -18,7 +21,7 @@ export interface ExportFile {
 }
 
 export function provenanceOf(t: ExportTarget): Provenance {
-  return { bundleIds: t.bundleIds, commits: t.commits, unverified: !!t.unverified, panelId: t.id, viewerVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev', exportDate: new Date().toISOString() }
+  return { bundleIds: t.bundleIds, commits: t.commits, unverified: !!t.unverified, restrictions: t.restrictions, panelId: t.id, viewerVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev', exportDate: new Date().toISOString() }
 }
 
 export function rasterNote(r: Rendered, dpi: number): string[] {
@@ -73,6 +76,7 @@ export async function svgToPng(c: Composed, s: ExportSettings, prov: Provenance)
       textChunk('bundle_id', prov.bundleIds.join(' vs ')),
       textChunk('producer', prov.commits.join(' vs ')),
       ...(prov.unverified ? [textChunk('integrity', 'UNVERIFIED: a source bundle failed its integrity checks')] : []),
+      ...(prov.restrictions?.length ? [textChunk('Copyright', restrictionText(prov.restrictions)!)] : []),
       textChunk('panel_id', prov.panelId),
       textChunk('Software', `tfopt-vis ${prov.viewerVersion}`),
       textChunk('Comment', provenanceText(prov)),
@@ -108,11 +112,26 @@ export async function svgToPdf(c: Composed, t: ExportTarget, prov: Provenance): 
   return new Uint8Array(doc.output('arraybuffer'))
 }
 
+/** The provenance line inside the SVG file, so that it is there without the footer too (as in PNG and PDF). */
+export function withMetadata(svg: string, prov: Provenance): string {
+  const text = provenanceText(prov).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return svg.replace('<defs>', () => `<metadata>${text}</metadata><defs>`)
+}
+
+/** The plotted rows, with the gene symbol beside every id. */
+function csvRows(t: ExportTarget, r: Rendered) {
+  const rows = t.report?.rows.length ? t.report.rows : r.report.rows
+  return namesOf(t).rows(rows)
+}
+
+const namesOf = (t: ExportTarget) => (t.props.bundle as LoadedBundle | undefined)?.names ?? NO_NAMES
+
 export function csvWithHeader(t: ExportTarget, prov: Provenance, rows: Record<string, unknown>[]): string {
   const cols = rows.length ? Object.keys(rows[0]) : []
   const header = [
     ...(prov.unverified ? ['# UNVERIFIED: a source bundle failed its integrity checks and was opened unverified'] : []),
     `# tfopt-vis export: ${t.title}`,
+    ...(prov.restrictions?.length ? [`# ${restrictionText(prov.restrictions)}`] : []),
     `# panel_id: ${prov.panelId}`,
     `# bundle_id: ${prov.bundleIds.join(' vs ')}`,
     `# producer: ${prov.commits.join(' vs ')}`,
@@ -146,8 +165,8 @@ async function renderAs(t: ExportTarget, fmt: Format, s: ExportSettings): Promis
   const name = (ext: string) => exportFilename(t.id, t.bundleIds, ext)
   const r = await spanAsync('export render', t.id, () => renderOffscreen(t, s))
   try {
-    if (fmt === 'csv') return { name: name('csv'), data: enc(csvWithHeader(t, prov, t.report?.rows.length ? t.report.rows : r.report.rows)), mime: 'text/csv' }
-    if (fmt === 'svg') return { name: name('svg'), data: enc(compose(t, r, s, s.svgEmbedFont).svg), mime: 'image/svg+xml' }
+    if (fmt === 'csv') return { name: name('csv'), data: enc(csvWithHeader(t, prov, csvRows(t, r))), mime: 'text/csv' }
+    if (fmt === 'svg') return { name: name('svg'), data: enc(withMetadata(compose(t, r, s, s.svgEmbedFont).svg, prov)), mime: 'image/svg+xml' }
     if (fmt === 'png') {
       const c = compose(t, r, s, true)
       return { name: name('png'), data: await spanAsync('export encode', 'png', () => svgToPng(c, s, prov)), mime: 'image/png' }
@@ -158,7 +177,7 @@ async function renderAs(t: ExportTarget, fmt: Format, s: ExportSettings): Promis
     }
     // TikZ: its own layout engine fits the labels, so the SVG fit-to-width check does not apply
     const { tikzZip } = await import('../tikz/zip')
-    return { name: name('zip').replace(/\.zip$/, '_tikz.zip'), data: tikzZip(t, r, resolveOptions(t.tikz, s.tikz), t.tikz, prov), mime: 'application/zip' }
+    return { name: name('zip').replace(/\.zip$/, '_tikz.zip'), data: tikzZip(t, r, resolveOptions(t.tikz, s.tikz), t.tikz, prov, namesOf(t)), mime: 'application/zip' }
   } finally {
     r.destroy()
   }

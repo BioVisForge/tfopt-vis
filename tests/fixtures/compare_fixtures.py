@@ -49,6 +49,7 @@ RESIDUAL_COLUMNS = {("kkt_conditions", "residual"), ("multistart", "residual"), 
                     ("convergence", "kkt_complementary_slackness"), ("convergence", "constr_violation"),
                     ("convergence", "final_error"), ("constraint_checks", "residual"), ("reconstruction", "max_abs_error"),
                     ("target_dominant_regulators", "reconstruction_max_error"), ("kkt_multipliers", "value")}
+DATED_FILES = {"manifest.json", "data.xlsx"}
 BY_NAME_ONLY = (".xlsx", ".log", ".csv")
 # provenance/diagnostics.json's "nit" (iterations of the selected start) differed between two runs on the same machine
 # (41 vs 1) while every start's nit in tables/convergence matched: TFOpt 0.2.0 does not write it reproducibly. The
@@ -93,6 +94,20 @@ def strip(d, volatile: set[str]):
     return d
 
 
+def without_dated_hashes(d):
+    """Schema 1.1 names some files by sha256 that hold their time of writing: the network's manifest.json and a study's
+    data.xlsx. Their hashes (and sizes) differ between runs; every other hash is compared."""
+    if isinstance(d, list):
+        return [without_dated_hashes(v) for v in d]
+    if not isinstance(d, dict):
+        return d
+    dated = str(d.get("path") or "").endswith("data.xlsx")
+    out = {k: without_dated_hashes(v) for k, v in d.items() if not (dated and k in VOLATILE_FILE)}
+    if isinstance(out.get("files_sha256"), dict):
+        out["files_sha256"] = {k: None if k in DATED_FILES else v for k, v in out["files_sha256"].items()}
+    return out
+
+
 def undated(files: dict[str, bytes]) -> dict[str, bytes]:
     """TFOpt names its log after the day of the run: compare it, and its manifest entry, without the date."""
     out = {RUN_DATE.sub("tfopt_DATE.log", n): v for n, v in files.items()}
@@ -132,7 +147,7 @@ def compare_bundle(name: str, a: dict[str, bytes], b: dict[str, bytes]) -> list[
             if xa.shape != xb.shape or not np.allclose(xa, xb, rtol=RTOL, atol=ATOL, equal_nan=True):
                 out.append(f"{name}/{path}: array differs")
         elif path == "manifest.json":
-            ma, mb = json.loads(a[path]), json.loads(b[path])
+            ma, mb = without_dated_hashes(json.loads(a[path])), without_dated_hashes(json.loads(b[path]))
             for m in (ma, mb):
                 for k in VOLATILE_MANIFEST:
                     m.pop(k, None)
@@ -146,7 +161,9 @@ def compare_bundle(name: str, a: dict[str, bytes], b: dict[str, bytes]) -> list[
                 out.append(f"{name}/manifest.json differs in {sorted(keys)}")
         elif path.endswith(".json"):
             volatile = VOLATILE_RUN_CONFIG | (VOLATILE_DIAGNOSTICS if path == "provenance/diagnostics.json" else set())
-            ja, jb = strip(json.loads(a[path]), volatile), strip(json.loads(b[path]), volatile)
+            if path == "provenance/network/manifest.json":
+                volatile = {"created"}
+            ja, jb = strip(without_dated_hashes(json.loads(a[path])), volatile), strip(without_dated_hashes(json.loads(b[path])), volatile)
             if not json_close(ja, jb):
                 keys = sorted(k for k in set(ja) | set(jb) if not json_close(ja.get(k), jb.get(k))) if isinstance(ja, dict) else []
                 out.append(f"{name}/{path} differs in {keys}")
@@ -168,7 +185,7 @@ def main() -> int:
     zb = sorted(p.relative_to(regenerated) for p in regenerated.rglob("*.tfopt.zip"))
     print(f"excluded from the comparison: manifest {sorted(VOLATILE_MANIFEST)}, producer {sorted(VOLATILE_PRODUCER)}, "
           f"file {sorted(VOLATILE_FILE)}, columns {sorted(VOLATILE_COLUMNS)}, diagnostics.json {sorted(VOLATILE_DIAGNOSTICS)}, "
-          f"files by name only {BY_NAME_ONLY}; "
+          f"files by name only {BY_NAME_ONLY}, hashes of files that hold a time {sorted(DATED_FILES)}; "
           f"floats rtol {RTOL} atol max({ATOL}, {COL_ATOL} × table max|x|); residual columns {sorted(RESIDUAL_COLUMNS)} atol {RESIDUAL_ATOL}")
     problems: list[str] = []
     if za != zb:

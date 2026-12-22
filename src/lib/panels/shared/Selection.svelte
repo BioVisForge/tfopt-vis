@@ -1,12 +1,16 @@
 <script lang="ts">
   import { download } from '../../export/figure'
+  import type { LoadedBundle } from '../../model/bundle'
+  import { csvMarks } from '../../derive/provenance'
   import { toCsv } from '../../transforms/table'
+  import { getNames } from '../../plot/context'
   /**
    * `ids`: the selected ids, or a function that returns them (with `count`), so a brush over
    * 100k points does not build 100k strings per move; they are built for the 30 shown and for
    * downloads only.
    */
-  let { ids, count, label = 'selected', name = 'selection' }: { ids: string[] | ((limit?: number) => string[]); count?: number; label?: string; name?: string } = $props()
+  let { bundle, ids, count, label = 'selected', name = 'selection' }: { bundle: LoadedBundle; ids: string[] | ((limit?: number) => string[]); count?: number; label?: string; name?: string } = $props()
+  const names = getNames()
   const all = () => (typeof ids === 'function' ? ids() : ids)
   const n = $derived(typeof ids === 'function' ? (count ?? 0) : ids.length)
   const shown = $derived(!n ? [] : typeof ids === 'function' ? ids(30) : ids.slice(0, 30))
@@ -14,9 +18,9 @@
 
 <div class="sel" data-testid="selection" data-export-skip>
   <b>{n}</b> {label}{n ? ':' : ''}
-  <span class="ids">{shown.join(', ')}{n > 30 ? ` … (+${n - 30})` : ''}</span>
+  <span class="ids">{names().text(shown.join(', '))}{n > 30 ? ` … (+${n - 30})` : ''}</span>
   {#if n}
-    <button onclick={() => download(`${name}.csv`, toCsv(all().map((id) => ({ id }))), 'text/csv')}>CSV</button>
+    <button onclick={() => download(`${name}.csv`, csvMarks(bundle) + toCsv(names().rows(all().map((id) => ({ id })))), 'text/csv')}>CSV</button>
     <button onclick={() => download(`${name}.json`, JSON.stringify(all(), null, 1), 'application/json')}>JSON</button>
   {/if}
   <span class="dim">Selection is interaction only; it never changes the bundle.</span>

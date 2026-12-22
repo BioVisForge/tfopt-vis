@@ -24,7 +24,7 @@
   })
   const targets = $derived([...new Set((pts ?? []).map((p) => p.key))])
   const key = $derived(current(targets, app.ctx.target))
-  const rows = $derived((pts ?? []).filter((p) => scope === 'all' || p.key === key))
+  const rows = $derived((pts ?? []).filter((p) => scope === 'all' || p.key === key).map((p) => ({ ...p, name: bundle.names.label(p.key) })))
   const tmax = $derived(Math.max(1, ...rows.map((r) => r.time)))
   const x = $derived(scale === 'symlog' ? { type: 'symlog', ticks: symlogTicks(tmax), label: 'Time (min), symlog' } : { label: 'Time (min)' })
   const one = $derived(scope === 'target')
@@ -35,17 +35,17 @@
 </script>
 
 {#if !pts}<Loading />{:else}
-  <label>Show <select bind:value={scope}><option value="target">selected target ({key})</option><option value="all">all targets</option></select></label>
+  <label>Show <select bind:value={scope}><option value="target">selected target ({bundle.names.label(key)})</option><option value="all">all targets</option></select></label>
   <label>Time axis <select bind:value={scale}><option value="symlog">symlog</option><option value="linear">linear</option></select></label>
   <Plot zoom="fit" height={260} grid {x} y={{ label: 'Level (as fitted)' }} color={{ legend: !one }}>
-    <Line data={rows.filter((r) => r.obs !== null)} x="time" y="obs" z="key" stroke={one ? 'var(--tov-ink)' : 'key'} strokeDasharray="5 3" />
-    <Dot data={rows.filter((r) => r.obs !== null)} x="time" y="obs" fill={one ? 'var(--tov-ink)' : 'key'} symbol="square" r={3} />
-    <Line data={rows.filter((r) => r.est !== null)} x="time" y="est" z="key" stroke={one ? '#0072B2' : 'key'} strokeWidth={2} />
+    <Line data={rows.filter((r) => r.obs !== null)} x="time" y="obs" z="key" stroke={one ? 'var(--tov-ink)' : 'name'} strokeDasharray="5 3" />
+    <Dot data={rows.filter((r) => r.obs !== null)} x="time" y="obs" fill={one ? 'var(--tov-ink)' : 'name'} symbol="square" r={3} />
+    <Line data={rows.filter((r) => r.est !== null)} x="time" y="est" z="key" stroke={one ? '#0072B2' : 'name'} strokeWidth={2} />
   </Plot>
   <p class="legend">dashed with squares: observed · solid: estimated</p>
   <Plot height={130} grid {x} y={{ label: 'Residual' }}>
     <RuleY data={[0]} stroke="var(--tov-ink-2)" />
-    <Dot data={rows.filter((r) => r.resid !== null)} x="time" y="resid" fill={one ? '#D55E00' : 'key'} r={3} />
+    <Dot data={rows.filter((r) => r.resid !== null)} x="time" y="resid" fill={one ? '#D55E00' : 'name'} r={3} />
   </Plot>
 {/if}
 <style>.legend { font-size: 0.75rem; color: var(--tov-ink-2); margin: 0; }</style>

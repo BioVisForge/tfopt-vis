@@ -55,7 +55,7 @@ const toy = (x1: number[], x2: number[], transform: Transform = 'none'): ModelIn
 describe('β-split curvature (ms-beta-split)', () => {
   it('two identical component series: no curvature along the split → not determined by the data, and set by the regulariser under loss 5', () => {
     const m = new Model(toy([1, 2, 3, 4], [1, 2, 3, 4]))
-    const [r] = betaSplits(m, 5)
+    const [r] = betaSplits(m, 5, 1)
     expect(r.tf).toBe('A')
     expect(r.lambdaMin).toBeLessThanOrEqual(NULL_REL * r.trace)
     expect(r.notDetermined).toBe(true)
@@ -66,11 +66,11 @@ describe('β-split curvature (ms-beta-split)', () => {
     expect(r.direction[0] + r.direction[1]).toBeCloseTo(0, 12)
     expect(r.distEqual).toBe(0)
     // TF B has one component: skipped
-    expect(betaSplits(m, 0).map((x) => x.tf)).toEqual(['A'])
+    expect(betaSplits(m, 0, 1).map((x) => x.tf)).toEqual(['A'])
   })
   it('H = (2/N)·Σ (f′ α)² x xᵀ; projected onto the split for k = 2 it is (x1 − x2)² scaled', () => {
     const x1 = [1, 2, 3, 4], x2 = [2, 0, 1, 5]
-    const [r] = betaSplits(new Model(toy(x1, x2)), 0)
+    const [r] = betaSplits(new Model(toy(x1, x2)), 0, 1)
     const N = 2 * 4
     // G1 (α = 1) and G2 (α = 0.5); 'none': f′ = 1
     const w = 1 + 0.25
@@ -90,16 +90,17 @@ describe('β-split curvature (ms-beta-split)', () => {
     expect(transformSlope(-5, 'none')).toBe(1)
     const neg = new Model(toy([-1, -2, -3, -4], [-2, 0, -1, -5], 'clip'))
     // every raw is negative for G1 and G2 → no data curvature at all
-    expect(betaSplits(neg, 0)[0].trace).toBe(0)
-    expect(betaSplits(neg, 0)[0].notDetermined).toBe(true)
-    expect(regulariserCurvature(6)).toBe(2e-6)
-    expect(regulariserCurvature(0)).toBe(0)
+    expect(betaSplits(neg, 0, 1, 1)[0].trace).toBe(0)
+    expect(betaSplits(neg, 0, 1, 1)[0].notDetermined).toBe(true)
+    expect(regulariserCurvature(6, 1)).toBe(2e-6)
+    expect(regulariserCurvature(5, 0.25)).toBe(0.5e-6)
+    expect(regulariserCurvature(0, null)).toBe(0)
   })
   it('synthetic-l2 (loss 5): every TF with ≥ 2 components is determined by the data', async () => {
     const b = await LoadedBundle.open(zipSource('synthetic-l2'))
     const r = await loadResim(b)
     expect(r.lossType).toBe(5)
-    const rows = betaSplits(r.model, r.lossType)
+    const rows = betaSplits(r.model, r.lossType, r.penalty.scale)
     expect(rows.map((x) => x.tf)).toEqual(['TFA', 'TFC'])
     for (const x of rows) {
       expect(x.rho).toBe(2e-6)

@@ -31,7 +31,7 @@
   const label = (s: { mrna: string; nRegulators: number | null; nZero: number | null }) =>
     `${s.mrna === app.ctx.target ? '▶ ' : ''}${s.mrna}${s.nRegulators !== null ? ` (${s.nRegulators} TF${s.nRegulators === 1 ? '' : 's'}${s.nZero ? `, ${s.nZero} at 0` : ''})` : ''}`
   const labels = $derived(new Map(targets.map((s) => [s.mrna, label(s)])))
-  const data = $derived((rows ?? []).filter((r) => shown.has(r.mrna) && Number.isFinite(r.alpha)).map((r) => ({ ...r, y: labels.get(r.mrna)! })))
+  const data = $derived((rows ?? []).filter((r) => shown.has(r.mrna) && Number.isFinite(r.alpha)).map((r) => ({ ...r, y: labels.get(r.mrna)!, regulator: bundle.names.label(r.tf) })))
   $effect(() => {
     report.rows = (rows ?? []).map((r) => {
       const s = targets.find((x) => x.mrna === r.mrna)
@@ -48,6 +48,6 @@
 {#if !rows}<Loading />{:else}
   <label>Targets <input type="number" min="1" max="500" bind:value={top} style="width:5em" /></label>
   <Plot height={Math.max(140, 22 * shown.size + 70)} grid x={{ label: 'α (stacked, Σ = 1)', domain: [0, 1] }} y={{ type: 'band', label: '', domain: shownList.map((s) => labels.get(s.mrna)!) }} color={{ legend: true }}>
-    <BarX data={data} x="alpha" y="y" fill="tf" stroke="white" strokeWidth={0.5} />
+    <BarX data={data} x="alpha" y="y" fill="regulator" stroke="white" strokeWidth={0.5} />
   </Plot>
 {/if}

@@ -1,6 +1,6 @@
 /**
  * Edited scenarios (α / β edits, TF knockouts from one target or all, inhibition, other starts, transforms) against
- * tests/reference/scenarios.json, written by TFOpt 0.2.0's own analysis functions (tests/reference/compute_reference.py).
+ * tests/reference/scenarios.json, written by TFOpt 0.3.0's own analysis functions (tests/reference/compute_reference.py).
  * Tolerance |Δ| ≤ 1e-12 · max(1, |x|); names, flags and nulls exactly; row order as TFOpt's.
  */
 import { afterAll, describe, expect, it } from 'vitest'
@@ -49,9 +49,9 @@ function sameRows(what: string, got: Record<string, unknown>[], want: Record<str
   })
 }
 
-describe('what-if scenarios match TFOpt 0.2.0 (tests/reference/scenarios.json)', () => {
+describe('what-if scenarios match TFOpt 0.3.0 (tests/reference/scenarios.json)', () => {
   it('the reference comes from the pinned TFOpt and covers every edit kind', () => {
-    expect(REF.producer).toBe('tfopt 0.2.0')
+    expect(REF.producer).toBe('tfopt 0.3.0')
     const kinds = new Set(REF.scenarios.flatMap((s) => s.edits.map((e) => e.kind)))
     expect([...kinds].sort()).toEqual(['alpha', 'beta', 'inhibit', 'knockout', 'start', 'transform'])
   })

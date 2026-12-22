@@ -4,6 +4,7 @@
  * columns, dtypes and nullability).
  */
 import tables10 from '../../../contracts/tfopt/1.0/tables.json'
+import tables11 from '../../../contracts/tfopt/1.1/tables.json'
 import type { ColumnMeta, Dtype, FileEntry, Problem } from '../model/types'
 
 export interface ColumnSpec {
@@ -29,7 +30,10 @@ interface ContractTables {
   arrays: Record<string, { description: string; dtype: string; axes: string[] }>
 }
 
-const CONTRACTS: Record<string, ContractTables> = { '1.0': tables10 as unknown as ContractTables }
+const CONTRACTS: Record<string, ContractTables> = {
+  '1.0': tables10 as unknown as ContractTables,
+  '1.1': tables11 as unknown as ContractTables,
+}
 
 export function contractTables(contract: string): TableSpec[] {
   const c = CONTRACTS[contract]

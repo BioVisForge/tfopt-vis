@@ -37,18 +37,19 @@ export function applyContract(manifest: unknown): ContractResult {
       'unsupported-version',
     )
   }
-  const validate = validators[adapter.contract] as ((d: unknown) => boolean) & { errors?: { instancePath: string; message?: string }[] | null }
-  if (!validate) throw new ContractError(`No vendored schema for contract ${adapter.contract}.`, 'invalid-manifest')
+  const { contract, provisional } = adapter.contractFor(v.minor)
+  const validate = validators[contract] as ((d: unknown) => boolean) & { errors?: { instancePath: string; message?: string }[] | null }
+  if (!validate) throw new ContractError(`No vendored schema for contract ${contract}.`, 'invalid-manifest')
   const notices: string[] = []
   // The schema pins bundle_schema to its own version. Within a major, newer minors only add (contract rule), so a
   // newer minor is validated against the known schema with the version replaced, and unknown parts are ignored.
   const newer = v.minor > adapter.maxKnownMinor
-  const subject = newer ? { ...m, bundle_schema: adapter.contract } : m
+  const subject = newer ? { ...m, bundle_schema: contract } : m
   if (!validate(subject)) {
     const details = (validate.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message ?? ''}`.trim())
-    throw new ContractError(`manifest.json does not match bundle schema ${adapter.contract}.`, 'invalid-manifest', details)
+    throw new ContractError(`manifest.json does not match bundle schema ${contract}.`, 'invalid-manifest', details)
   }
   if (newer) notices.push(`Bundle schema ${v.raw} is newer than this viewer knows (${v.major}.${adapter.maxKnownMinor}); unknown tables and columns are ignored or shown as raw data.`)
-  if (adapter.provisional) notices.push(`Validated against the provisional contract ${adapter.contract} (not from a TFOpt release tag).`)
-  return { meta: adapter.toMeta(m), contract: adapter.contract, provisional: adapter.provisional, notices }
+  if (provisional) notices.push(`Validated against the provisional contract ${contract} (not from a TFOpt release tag).`)
+  return { meta: adapter.toMeta(m), contract, provisional, notices }
 }

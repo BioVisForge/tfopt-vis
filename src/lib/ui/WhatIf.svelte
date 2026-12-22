@@ -10,13 +10,19 @@
   import { canResim, loadResim, type ResimBundle } from '../resim/load'
   import { runWhatIf, encodeScenario, decodeScenario, type WhatIfResult } from '../resim/whatif'
   import type { Edit } from '../resim/scenario'
+  import { hasPenalty } from '../resim/penalty'
+  import { csvMarks } from '../derive/provenance'
   import { LOSS_TYPES, type Transform } from '../resim/engine'
   import { startParams, type StartParam } from '../derive/starts'
   import { fmt, symlogTicks, current } from '../panels/common'
   import { toCsv } from '../transforms/table'
   import { download } from '../export/figure'
+  import { NO_NAMES } from '../model/names'
+  import { setNames } from '../plot/context'
 
   const b = $derived(app.active)
+  const names = $derived(b?.names ?? NO_NAMES)
+  setNames(() => names)
   let res = $state.raw<ResimBundle | null>(null)
   let starts = $state.raw<StartParam[]>([])
   let checkErr = $state<number | null>(null)
@@ -66,7 +72,7 @@
   function add() {
     if (!sel || !tf) return
     let e: Edit | null = null
-    const noEdge = () => void (app.toast = `${tf} has no edge to ${sel!.mrna}`)
+    const noEdge = () => void (app.toast = names.text(`${tf} has no edge to ${sel!.mrna}`))
     if (kind === 'edge-ko') {
       if (!sel.tfs.includes(tf)) return noEdge()
       e = { kind: 'knockout', tf, mrna: sel.mrna, renormalize: renorm }
@@ -100,7 +106,7 @@
   const dmax = $derived(Math.max(1e-9, ...(result?.targets ?? []).map((x) => Math.abs(x.deltaAuc)).filter(Number.isFinite)))
   const changed = $derived([...(result?.targets ?? [])].sort((x, y) => Math.abs(y.deltaAuc) - Math.abs(x.deltaAuc)))
   function csv() {
-    download('whatif.csv', new Blob([`# tfopt-vis what-if on ${b?.meta.bundleId}${b?.verified ? '' : ' (UNVERIFIED)'}\n# edits: ${edits.map(describe).join('; ') || 'none'}; transform ${result?.transform}\n# delta_auc = AUC(baseline - scenario) over minutes (TFOpt's knockout sign)\n` + toCsv(changed.map((s) => ({ mrna: s.mrna, baseline_auc: s.baselineAuc, scenario_auc: s.modifiedAuc, delta_auc: s.deltaAuc, delta_peak: s.deltaPeak, dominant_before: s.dominantBefore, dominant_after: s.dominantAfter, sum_alpha: s.sumAlpha })))], { type: 'text/csv' }))
+    download('whatif.csv', new Blob([csvMarks(b) + `# tfopt-vis what-if on ${b?.meta.bundleId}${b?.verified ? '' : ' (UNVERIFIED)'}\n# edits: ${edits.map(describe).join('; ') || 'none'}; transform ${result?.transform}\n# delta_auc = AUC(baseline - scenario) over minutes (TFOpt's knockout sign)\n` + toCsv(names.rows(changed.map((s) => ({ mrna: s.mrna, baseline_auc: s.baselineAuc, scenario_auc: s.modifiedAuc, delta_auc: s.deltaAuc, delta_peak: s.deltaPeak, dominant_before: s.dominantBefore, dominant_after: s.dominantAfter, sum_alpha: s.sumAlpha }))))], { type: 'text/csv' }))
   }
 </script>
 
@@ -122,7 +128,7 @@
         {#if startIds.length}<option value="start">use another start’s weights</option>{/if}
         <option value="transform">change the prediction transform</option>
       </select></label>
-      <span class="ctx">target <b>{sel?.mrna ?? '—'}</b>, TF <b>{tf}</b> (context bar)</span>
+      <span class="ctx">target <b>{names.label(sel?.mrna ?? '—')}</b>, TF <b>{names.label(tf)}</b> (context bar)</span>
       {#if kind === 'alpha' || kind === 'beta'}<label>value <input type="number" step="0.05" bind:value={value} style="width:6em" /></label>{/if}
       {#if kind === 'alpha' || kind === 'beta' || kind === 'tf-ko' || kind === 'edge-ko'}<label><input type="checkbox" bind:checked={renorm} /> renormalise the others (Σ = 1)</label>{/if}
       {#if kind === 'beta'}<label>component <select bind:value={betaComp}>{#each comps as c}<option value={c}>{c || '(TF-level)'}</option>{/each}</select></label>{/if}
@@ -132,19 +138,21 @@
       <button class="primary" onclick={add} data-testid="whatif-add">Add</button>
     </div>
     <ol class="edits" data-testid="whatif-edits">
-      {#each edits as e, i}<li>{describe(e)} <button class="ghost" aria-label={`Remove edit ${i + 1}`} onclick={() => (edits = edits.filter((_, j) => j !== i))}>×</button></li>{/each}
+      {#each edits as e, i}<li>{names.text(describe(e))} <button class="ghost" aria-label={`Remove edit ${i + 1}`} onclick={() => (edits = edits.filter((_, j) => j !== i))}>×</button></li>{/each}
       {#if !edits.length}<li class="dim">No edits: the scenario equals the run (transform {res.transform}).</li>{/if}
     </ol>
     <p><button onclick={() => (edits = [])} disabled={!edits.length}>Reset</button> <button onclick={csv} data-testid="whatif-csv">Changes (CSV)</button></p>
-    {#if result.violations.length}<div class="warn" data-testid="whatif-violations"><b>Outside TFOpt’s constraints</b> (the fit never produces these weights):<ul>{#each result.violations.slice(0, 8) as v}<li>{v}</li>{/each}</ul></div>{/if}
+    {#if result.violations.length}<div class="warn" data-testid="whatif-violations"><b>Outside TFOpt’s constraints</b> (the fit never produces these weights):<ul>{#each result.violations.slice(0, 8) as v}<li>{names.text(v)}</li>{/each}</ul></div>{/if}
+    {#if res.penalty.reason}<p class="warn" data-testid="whatif-penalty">{res.penalty.reason}</p>{/if}
     {#if result.fit}
       <table class="tbl" data-testid="whatif-fit"><thead><tr><th></th><th scope="col">SSE</th><th scope="col">RMSE</th><th scope="col">R² (pooled, as TFOpt)</th><th scope="col">objective (loss {res.lossType}: {LOSS_TYPES[res.lossType] ?? '?'})</th><th scope="col">of which β regulariser</th></tr></thead>
         <tbody><tr><th scope="row">baseline</th><td>{fmt(result.fit.baseline.sse, 5)}</td><td>{fmt(result.fit.baseline.rmse, 4)}</td><td>{fmt(result.fit.baseline.r2, 4)}</td><td>{fmt(result.fit.baseline.objective.total, 5)}</td><td>{fmt(result.fit.baseline.objective.regularization, 3)}</td></tr>
         <tr><th scope="row">scenario</th><td>{fmt(result.fit.modified.sse, 5)}</td><td>{fmt(result.fit.modified.rmse, 4)}</td><td>{fmt(result.fit.modified.r2, 4)}</td><td>{fmt(result.fit.modified.objective.total, 5)}</td><td>{fmt(result.fit.modified.objective.regularization, 3)}</td></tr></tbody></table>
+      {#if hasPenalty(res.lossType) && res.penalty.scale !== null}<p class="dim" data-testid="whatif-scale">λ1 = λ2 = 1e-6; s = {fmt(res.penalty.scale, 4)}{res.penalty.lossVersion === 1 ? ' (loss version 1 does not scale the penalty)' : ', the penalty scale recorded in the bundle; edits do not change it'}.</p>{/if}
     {/if}
     <div class="two">
       <div data-figure="whatif-target">
-        <h3>{sel?.mrna ?? ''}: baseline vs scenario</h3>
+        <h3>{names.label(sel?.mrna ?? '')}: baseline vs scenario</h3>
         <Plot height={260} grid x={{ type: 'symlog', ticks: symlogTicks(Math.max(1, ...result.time)), label: 'Time (min), symlog' }} y={{ label: 'Prediction' }} color={{ scheme: { baseline: '#0072B2', scenario: '#D55E00', observed: '#1d2330' }, legend: true }}>
           <DifferenceY data={curve} x="time" y1="baseline" y2="modified" positiveFill="#D55E00" negativeFill="#0072B2" fillOpacity={0.2} />
           <Line data={curve.map((r) => ({ time: r.time, v: r.baseline, s: 'baseline' }))} x="time" y="v" stroke="s" strokeWidth={2} />
@@ -161,7 +169,7 @@
       </div>
     </div>
     <table class="tbl" data-testid="whatif-table"><thead><tr><th scope="col">target</th><th scope="col">ΔAUC</th><th scope="col">Δpeak</th><th scope="col">dominant before → after</th><th scope="col">Σα</th></tr></thead>
-      <tbody>{#each changed as c}<tr class:moved={c.dominantBefore !== c.dominantAfter}><th scope="row">{c.mrna}</th><td>{fmt(c.deltaAuc, 4)}</td><td>{fmt(c.deltaPeak, 4)}</td><td>{c.dominantBefore ?? 'none'} → {c.dominantAfter ?? 'none (no contribution)'}</td><td>{fmt(c.sumAlpha, 6)}</td></tr>{/each}</tbody>
+      <tbody>{#each changed as c}<tr class:moved={c.dominantBefore !== c.dominantAfter}><th scope="row">{names.label(c.mrna)}</th><td>{fmt(c.deltaAuc, 4)}</td><td>{fmt(c.deltaPeak, 4)}</td><td>{names.label(c.dominantBefore ?? 'none')} → {names.label(c.dominantAfter ?? 'none (no contribution)')}</td><td>{fmt(c.sumAlpha, 6)}</td></tr>{/each}</tbody>
     </table>
     <p class="dim">ΔAUC uses TFOpt’s knockout sign: AUC over minutes of baseline − scenario; knocking one TF out of one target without renormalising reproduces the bundle’s knockout_effects row. Not offered: refitting, editing input series.</p>
   {/if}

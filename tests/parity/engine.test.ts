@@ -1,6 +1,6 @@
 /**
  * Parity of the in-browser TFOpt model (src/lib/resim) with TFOpt itself: with unchanged weights, the engine
- * reproduces the tables TFOpt 0.2.0 wrote into each fixture bundle (docs/design/MAPPING.md §4.2). Every numeric column
+ * reproduces the tables TFOpt wrote into each fixture bundle (0.2.0: schema 1.0; 0.3.0: v1.1/) (docs/design/MAPPING.md §4.2). Every numeric column
  * at |Δ| ≤ 1e-12 · max(1, |x|); strings, booleans, counts, order and nulls exactly. The largest error per table is
  * printed at the end. Adapted from kinopt-vis tests/parity/engine.test.ts (see NOTICE).
  */
@@ -43,7 +43,7 @@ async function compareTable(b: LoadedBundle, table: string, got: Record<string, 
   })
 }
 
-const FIXTURES = ['synthetic', 'synthetic-none', 'synthetic-softplus', 'synthetic-l2']
+const FIXTURES = ['synthetic', 'synthetic-none', 'synthetic-softplus', 'synthetic-l2', 'v1.1/synthetic', 'v1.1/synthetic-l5', 'v1.1/synthetic-l6', 'v1.1/synthetic-study']
 
 describe.each(FIXTURES)('engine reproduces the bundle tables of %s', (fx) => {
   const open = async () => {
@@ -63,8 +63,9 @@ describe.each(FIXTURES)('engine reproduces the bundle tables of %s', (fx) => {
     const { b, r } = await open()
     const m = r.model
     await compareTable(b, 'regulatory_effect_summary', m.effectSummary())
-    await compareTable(b, 'protein_phosphosite_components', m.components((tf, c) => r.sources.get(`${tf}\u0000${c ?? ''}`) ?? null))
-    await compareTable(b, 'beta_bound_pressure', m.betaBoundPressure(r.bounds.lower, r.bounds.upper))
+    // site_id (schema 1.1) is an identifier the engine does not compute
+    await compareTable(b, 'protein_phosphosite_components', m.components((tf, c) => r.sources.get(`${tf}\u0000${c ?? ''}`) ?? null), ['site_id'])
+    await compareTable(b, 'beta_bound_pressure', m.betaBoundPressure(r.bounds.lower, r.bounds.upper), ['site_id'])
     await compareTable(b, 'alpha_summary', m.alphaSummary())
   })
   it('edge_contributions, knockout_effects, target_dominant_regulators, regulatory_load', async () => {
@@ -101,7 +102,7 @@ describe.each(FIXTURES)('engine reproduces the bundle tables of %s', (fx) => {
     for (const row of ms) {
       const m = new Model(withStart(r.input, params, Number(row.start)))
       const pred = Float64Array.from(m.targets.flatMap((t) => Array.from(t.prediction)))
-      const o = objective(obs, pred, m.input.betas.map((x) => x.beta), r.lossType)
+      const o = objective(obs, pred, m.input.betas.map((x) => x.beta), r.lossType, r.penalty.scale)
       same(`objective start ${row.start}`, o.total, row.objective)
     }
     const met = rows(await b.table('metrics'))

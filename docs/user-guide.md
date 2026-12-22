@@ -11,7 +11,7 @@ It works in the browser tab, offline; nothing is uploaded.
   [latest release](https://github.com/BioVisForge/tfopt-vis/releases/latest), check it against `SHA256SUMS`, and open it
   from disk. No server and no network are needed.
 - **Demo:** https://biovisforge.github.io/tfopt-vis/ offers TFOpt's synthetic example (three runs of the same inputs
-  with the transforms clip, none and softplus).
+  with the transforms clip, none and softplus, and one of TFOpt 0.3.0 with loss 5).
 - **Open zip…** for `<run>.tfopt.zip`, **Open folder…** for `<run>.tfopt/`, or drop either on the page. Several bundles
   can be open at once (top bar chips); the active one drives every section.
 
@@ -40,6 +40,9 @@ clicking a bar, cell or node sets it. **Ctrl/⌘ + K** opens the command palette
 actions); **?** lists the shortcuts. The inspector (ⓘ) shows the bundle's identity, the file checks and, for the
 focused panel, its data source, the TFOpt function behind it and its plotting-audit ids.
 
+Bundles of TFOpt 0.3.0 identify proteins by UniProt accession. The viewer shows gene symbols; an id appears when there is no
+symbol, or beside a symbol that several ids share. Search finds either, links hold the id, and CSV files have both.
+
 ## Panels
 
 Each panel has a ⋯ menu: **View data** (the plotted rows), CSV, PNG (600 dpi), SVG, vector PDF and TikZ/PGFPlots
@@ -52,7 +55,8 @@ manifest's reason if it gives one).
 Open two or more bundles and choose **Compare**: provenance and configuration differences, metrics and checks,
 objective by start, α / β of A against B (paired by position when both bundles have the same parameter order, else
 by name; parameters present in one run only are listed), the fit of the selected target (further open bundles
-overlaid) and the knockout effects of every edge. **Deltas (CSV)** and **Report (HTML)** download the comparison.
+overlaid) and the knockout effects of every edge. Warnings at the top name differences that mislead: loss versions
+(objectives of losses 5 and 6 differ between TFOpt 0.2.0 and 0.3.0), input files, networks, and kinds of protein names. **Deltas (CSV)** and **Report (HTML)** download the comparison.
 
 ## What-if
 

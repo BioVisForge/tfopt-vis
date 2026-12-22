@@ -1,5 +1,5 @@
 /**
- * The TFOpt model, recomputed in the browser from a bundle's resim/ files and weights. A port of TFOpt 0.2.0's own
+ * The TFOpt model, recomputed in the browser from a bundle's resim/ files and weights. A port of TFOpt's own
  * code, so that unchanged weights reproduce the bundle's tables and changed weights give what TFOpt would compute:
  *
  *   A_i(t)   = β_i0 · X_i(t) + Σ_s β_is · S_is(t)     TF activity (tfopt/bundle/build.py `_signal_tables`,
@@ -484,16 +484,17 @@ export function network(edges: EdgeContribution[], knockouts: KnockoutRow[]) {
 /** TFOpt's loss types (tfopt/local/objfn/minfn.py `objective_`), per squared or absolute residual. */
 export const LOSS_TYPES: Record<number, string> = {
   0: 'mean squared error', 1: 'mean absolute error', 2: 'pseudo-Huber 2(√(1+r²)−1)', 3: 'Cauchy log(1+r²)', 4: 'arctan(r²)',
-  5: 'mean squared error + λ1·Σ|β| + λ2·Σβ²', 6: 'mean squared error + λ1·Σβ²',
+  5: 'mean squared error + s·(λ1·Σ|β| + λ2·Σβ²)', 6: 'mean squared error + s·λ1·Σβ²',
 }
 export const LAM1 = 1e-6
 export const LAM2 = 1e-6
 
 /**
  * The objective of a parameter set: mean over targets × time of the loss of the residual, plus the β regulariser of
- * loss types 5 and 6 (λ1 = λ2 = 1e-6). `data` is the mean term, `regularization` the rest.
+ * loss types 5 and 6 (λ1 = λ2 = 1e-6) times `scale` (see penalty.ts; null: not known, so `regularization` and `total` are
+ * NaN). `data` is the mean term, `regularization` the rest.
  */
-export function objective(obs: Float64Array, pred: Float64Array, betas: ArrayLike<number>, lossType: number) {
+export function objective(obs: Float64Array, pred: Float64Array, betas: ArrayLike<number>, lossType: number, scale: number | null) {
   const r = obs.map((v, i) => v - pred[i])
   const terms = r.map((x) => {
     const s = x * x
@@ -508,6 +509,7 @@ export function objective(obs: Float64Array, pred: Float64Array, betas: ArrayLik
   const data = npMean(terms)
   const b = Float64Array.from(betas)
   const dot = npSum(b.map((v) => v * v))
-  const regularization = lossType === 5 ? LAM1 * npSum(b.map(Math.abs)) + LAM2 * dot : lossType === 6 ? LAM1 * dot : 0
+  const penalty = lossType === 5 ? LAM1 * npSum(b.map(Math.abs)) + LAM2 * dot : LAM1 * dot
+  const regularization = lossType === 5 || lossType === 6 ? (scale ?? NaN) * penalty : 0
   return { data, regularization, total: data + regularization }
 }

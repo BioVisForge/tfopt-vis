@@ -7,7 +7,7 @@ import { APP, PANEL_SECTIONS, goSection, openZip, waitVerified, watchErrors, wat
 
 // TikZ export through the real UI, offline from file://. The exported files of every panel are kept in
 // test-results/tikz/ for tests/tikz (overlaps at every target, LaTeX compilation).
-for (const bundle of ['synthetic', 'synthetic-none', 'synthetic-softplus']) {
+for (const bundle of ['synthetic', 'synthetic-none', 'synthetic-softplus', 'v1.1/synthetic-l6']) {
   test(`every panel of ${bundle} exports as TikZ`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'collected once')
     test.setTimeout(600_000)
@@ -32,7 +32,7 @@ for (const bundle of ['synthetic', 'synthetic-none', 'synthetic-softplus']) {
         try {
           const files = unzipSync(new Uint8Array(readFileSync((await (await dl).path())!)))
           for (const [k, v] of Object.entries(files)) {
-            const p = resolve(`test-results/tikz/${bundle}/${id}/${k}`)
+            const p = resolve(`test-results/tikz/${bundle.replace('/', '-')}/${id}/${k}`)
             mkdirSync(dirname(p), { recursive: true })
             writeFileSync(p, v)
           }

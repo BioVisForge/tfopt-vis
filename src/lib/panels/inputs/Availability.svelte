@@ -26,6 +26,7 @@
       obs = o
     })
   })
+  const unresolved = $derived(bundle.meta.unresolved)
   const KINDS = ['input1 protein', 'input1 sites', 'input3 mRNA', 'TF-level series used'] as const
   const STATUS = { 'used by the model': '#009E73', 'present, not used': '#56B4E9', 'absent': '#bbbbbb', 'not known (input file absent)': '#E69F00' } as const
   type Status = keyof typeof STATUS
@@ -52,6 +53,7 @@
     report.rows = [
       ...tfs.map((a) => ({ kind: 'TF', name: a.tf, time: null, input1_protein: a.protein, input1_sites: a.sites, input3_mrna: a.mrna, in_model: a.inModel, tf_level_source: a.tfLevelSource, tf_series_source: a.seriesSource, sites_used: a.sitesUsed, status: null })),
       ...obsCells.map((c) => ({ kind: 'observed', name: c.target, time: c.time, input1_protein: null, input1_sites: null, input3_mrna: null, in_model: null, tf_level_source: null, tf_series_source: null, sites_used: null, status: c.status })),
+      ...unresolved.map((u) => ({ kind: `not mapped (${u.table})`, name: u.input, time: null, input1_protein: null, input1_sites: null, input3_mrna: null, in_model: false, tf_level_source: null, tf_series_source: null, sites_used: null, status: `${u.status}: ${u.reason}` })),
     ]
     const miss = obsCells.filter((c) => c.status === 'missing').length
     const out = tfs.filter((a) => !a.inModel).map((a) => a.tf)
@@ -72,4 +74,16 @@
   <Plot height={Math.min(900, 16 * targets.length + 90)} x={{ type: 'band', label: 'Time (min)', domain: times }} y={{ type: 'band', label: 'Target', domain: targets }} color={{ scheme: { 'present': '#56B4E9', 'missing': '#D55E00' }, legend: true }}>
     <Cell data={obsCells} x="t" y="target" fill="status" inset={0.5} />
   </Plot>
+  {#if unresolved.length}
+    <div data-export-skip data-testid="not-mapped">
+      <h2>Not mapped: {unresolved.length} input row(s) without a canonical id, left out by TFOpt</h2>
+      <table><thead><tr><th scope="col">input</th><th scope="col">row</th><th scope="col">status</th><th scope="col">reason</th></tr></thead>
+        <tbody>{#each unresolved.slice(0, 100) as u}<tr><td>{u.table}</td><td>{u.input}</td><td>{u.status}</td><td>{u.reason}</td></tr>{/each}</tbody></table>
+      {#if unresolved.length > 100}<p>First 100 shown; the panel’s data has all.</p>{/if}
+    </div>
+  {/if}
 {/if}
+<style>
+  table { border-collapse: collapse; font-size: var(--tov-text-sm); }
+  th, td { text-align: left; padding: 2px 10px 2px 0; border-bottom: 1px solid var(--tov-border); }
+</style>

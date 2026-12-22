@@ -1,15 +1,17 @@
 <script lang="ts">
   import { app } from './state.svelte'
+  import { NO_NAMES } from '../model/names'
 
   /**
    * Global target mRNA / TF selector: drives every dependent panel and the URL hash.
    * Adapted from kinopt-vis src/lib/ui/ContextBar.svelte (site / kinase → target mRNA / TF; see NOTICE).
    */
   let { targets, tfs }: { targets: string[]; tfs: string[] } = $props()
+  const names = $derived(app.active?.names ?? NO_NAMES)
   let query = $state('')
   let open = $state(false)
   let active = $state(0)
-  const matches = $derived((query ? targets.filter((s) => s.toLowerCase().includes(query.toLowerCase())) : targets).slice(0, 80))
+  const matches = $derived((query ? targets.filter((s) => names.full(s).toLowerCase().includes(query.toLowerCase())) : targets).slice(0, 80))
   const current = $derived(targets.find((s) => s === app.ctx.target) ?? targets[0])
   function choose(s: string) {
     app.setCtx('target', s)
@@ -35,17 +37,17 @@
 <div class="ctx" role="group" aria-label="Global context">
   <div class="combo">
     <label for="ctx-target">Target mRNA</label>
-    <input id="ctx-target" type="search" role="combobox" aria-expanded={open} aria-controls="ctx-target-list" aria-autocomplete="list" autocomplete="off" disabled={!targets.length} placeholder={current ?? ''} bind:value={query} onfocus={() => (open = true)} onblur={() => setTimeout(() => (open = false), 150)} oninput={() => { open = true; active = 0 }} onkeydown={onkey} data-testid="ctx-target" aria-activedescendant={open && matches[active] ? optId(matches[active]) : undefined} />
+    <input id="ctx-target" type="search" role="combobox" aria-expanded={open} aria-controls="ctx-target-list" aria-autocomplete="list" autocomplete="off" disabled={!targets.length} placeholder={names.label(current ?? '')} bind:value={query} onfocus={() => (open = true)} onblur={() => setTimeout(() => (open = false), 150)} oninput={() => { open = true; active = 0 }} onkeydown={onkey} data-testid="ctx-target" aria-activedescendant={open && matches[active] ? optId(matches[active]) : undefined} />
     {#if open && matches.length}
       <ul id="ctx-target-list" role="listbox" aria-label="Target mRNAs">
         {#each matches as s, i}
-          <li id={optId(s)} role="option" aria-selected={i === active} class:sel={i === active} onmousedown={() => choose(s)} onkeydown={() => {}}>{s}</li>
+          <li id={optId(s)} role="option" aria-selected={i === active} class:sel={i === active} onmousedown={() => choose(s)} onkeydown={() => {}}>{names.full(s)}</li>
         {/each}
       </ul>
     {/if}
-    <span class="current" data-testid="ctx-current">{current ?? ''}</span>
+    <span class="current" data-testid="ctx-current">{names.full(current ?? '')}</span>
   </div>
-  <label>TF <select value={app.ctx.tf ?? tfs[0] ?? ''} onchange={(e) => app.setCtx('tf', e.currentTarget.value || null)} data-testid="ctx-tf" disabled={!tfs.length}>{#each tfs as k}<option value={k}>{k}</option>{/each}</select></label>
+  <label>TF <select value={app.ctx.tf ?? tfs[0] ?? ''} onchange={(e) => app.setCtx('tf', e.currentTarget.value || null)} data-testid="ctx-tf" disabled={!tfs.length}>{#each tfs as k}<option value={k}>{names.full(k)}</option>{/each}</select></label>
 </div>
 
 <style>

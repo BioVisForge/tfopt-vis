@@ -7,6 +7,7 @@ import { layoutFigure, findOverlaps, outside } from '../../src/lib/tikz/layout'
 import { buildFigure } from '../../src/lib/tikz/figure'
 import { TARGETS, TIKZ_DEFAULTS, fonts, resolveOptions, type TargetName } from '../../src/lib/tikz/options'
 import { parseSettings, tikzFiles } from '../../src/lib/tikz/zip'
+import { Names } from '../../src/lib/model/names'
 import { COLORMAPS, luminance, sample } from '../../src/lib/tikz/colormaps'
 import type { MarkKind, PlotSpec } from '../../src/lib/plot/spec'
 
@@ -168,6 +169,10 @@ describe('data and reproducibility', () => {
     expect([...(png as Uint8Array).subarray(1, 4)].map((c) => String.fromCharCode(c)).join('')).toBe('PNG')
     expect(r.emitted.picture).toContain('\\includegraphics')
     expect(r.notes.join(' ')).toMatch(/60 × 80 cells are drawn as an image/)
+  })
+  it('writes the gene symbol beside every id in the data table', () => {
+    const files = tikzFiles(models, { id: 'p', title: 'T', caption: 'C', report: undefined }, resolveOptions(undefined, {}), undefined, { bundleIds: ['x'], commits: ['TFOpt 0'], panelId: 'p', viewerVersion: '0', exportDate: 'd' }, [{ tf: 'Z9ZZT1', alpha: 1 }], new Names(new Map([['Z9ZZT1', 'TFA']])))
+    expect(files['data/p.csv']).toMatch(/^tf,tf_gene,alpha\r?\nZ9ZZT1,TFA,1/)
   })
   it('saves the settings in the .tex file so that an export can be reproduced', () => {
     const options = resolveOptions(undefined, { target: 'double', basePt: 10, legend: 'bottom' })

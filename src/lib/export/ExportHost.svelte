@@ -1,6 +1,9 @@
 <script lang="ts">
   import { untrack, type Component } from 'svelte'
   import { setPlotDefaults } from 'svelteplot'
+  import type { LoadedBundle } from '../model/bundle'
+  import { NO_NAMES } from '../model/names'
+  import { setNames } from '../plot/context'
   import { setExportMode, setCollector, VECTOR_MAX, type FigureCollector } from '../plot'
   import { LAYOUT_PX_PER_MM, ptToLayoutPx, type ExportSettings } from './settings'
   import { okabeIto } from '../ui/palette'
@@ -14,6 +17,7 @@
   setExportMode({ active: true, vectorMax: VECTOR_MAX, pixelRatio: s.dpi / (25.4 * LAYOUT_PX_PER_MM), views: s.view === 'current' ? panelViews(untrack(() => panelId)) : undefined })
   setCollector(untrack(() => collector))
   setPanelId(untrack(() => panelId))
+  setNames(() => (props.bundle as LoadedBundle | undefined)?.names ?? NO_NAMES)
   const F = ptToLayoutPx(s.fontPt)
   setPlotDefaults({
     categoricalColorScheme: okabeIto,

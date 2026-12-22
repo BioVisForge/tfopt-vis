@@ -32,12 +32,12 @@
       .catch((e) => (error = String(e?.message ?? e)))
   })
   const thr = $derived(Number.isFinite(threshold) && threshold > 0 ? threshold : 10)
-  const splits = $derived<BetaSplit[]>(data ? betaSplits(data.r.model, data.r.lossType, thr) : [])
+  const splits = $derived<BetaSplit[]>(data ? betaSplits(data.r.model, data.r.lossType, data.r.penalty.scale, thr) : [])
   const near = $derived(nearBest(data?.s ?? [], rel))
   const selStart = $derived((data?.s ?? []).find((r) => r.selected)?.start ?? null)
   const spread = $derived(new Map(paramSpread((data?.p ?? []).filter((p) => p.parameter === 'beta'), near.starts, selStart).map((x) => [`${x.tf}\u0000${x.component ?? ''}`, x])))
-  const verdict = (s: BetaSplit) => (s.notDetermined ? 'not determined by the data' : s.setByRegulariser ? 'set by the regulariser' : 'determined by the data')
-  const COL = { 'determined by the data': '#009E73', 'set by the regulariser': '#E69F00', 'not determined by the data': '#D55E00' }
+  const verdict = (s: BetaSplit) => (s.notDetermined ? 'not determined by the data' : s.setByRegulariser ? 'set by the regulariser' : Number.isNaN(s.rho) ? 'regulariser not known' : 'determined by the data')
+  const COL = { 'determined by the data': '#009E73', 'set by the regulariser': '#E69F00', 'not determined by the data': '#D55E00', 'regulariser not known': '#999999' }
   const tfs = $derived(splits.map((s) => s.tf))
   const selTf = $derived(current(tfs, app.ctx.tf))
   /** zeros cannot sit on a log axis: λ_min = 0 is drawn at 1e-12·trace(H) (or 1e-20), listed as 0 in the data */
@@ -61,20 +61,23 @@
       return {
         tf: c.tf, component: c.component, beta: c.beta, equal_split: c.equal, deviation_from_equal: c.beta - c.equal, least_determined_direction: c.direction,
         near_best_min: c.min, near_best_max: c.max, near_best_spread: c.spread, near_best_starts: c.values.length,
-        lambda_min: s.lambdaMin, trace_h: s.trace, rho: s.rho, ratio: s.ratio, distance_from_equal: s.distEqual, n_targets: s.nTargets,
+        lambda_min: s.lambdaMin, trace_h: s.trace, rho: Number.isNaN(s.rho) ? null : s.rho, ratio: s.ratio, distance_from_equal: s.distEqual, n_targets: s.nTargets,
         set_by_regulariser: s.setByRegulariser, not_determined_by_data: s.notDetermined,
       }
     })
     const lt = data?.r.lossType ?? 0
+    const s = data?.r.penalty.scale ?? null
+    const rho = (lam: string, v: number) => (s === null ? 'not known' : s === 1 ? `2·${lam} = ${2 * v}` : `2·s·${lam} = ${(2 * v * s).toPrecision(4)} (s = ${s.toPrecision(4)}, the penalty scale of the run: the mean variance over time of the observed series)`)
     const reg = splits.filter((s) => s.setByRegulariser).map((s) => s.tf)
     const nd = splits.filter((s) => s.notDetermined).map((s) => s.tf)
     const skipped = splits.filter((s) => s.skipped.length).map((s) => `${s.tf}: ${s.skipped.map((c) => c ?? 'TF-level').join(', ')}`)
     const one = data ? [...data.r.model.tfs.values()].filter((t) => t.components.filter((c) => c.hasSignal).length < 2).map((t) => t.tf) : []
     report.notes = [
+      ...(data?.r.penalty.reason ? [data.r.penalty.reason] : []),
       `Method: for each TF with ≥ 2 β components, the Gauss–Newton curvature of the data term (mean over targets × RNA times of the squared residual) with respect to the TF’s β at the selected start, H = (2/N)·Σ_j Σ_t (f′(raw_jt)·α_ji)²·x_t x_tᵀ (x_t = the component series at time t, j = the TF’s targets, raw = Σ_i α_ji·A_i(t) before the transform, N = targets × RNA times), projected onto the directions that keep Σβ (the constraint Σβ = 1); λ_min is its smallest eigenvalue, the curvature along the least determined split. It is the exact Hessian for transform “none” and the Gauss–Newton approximation (no f″ term) for clip and softplus${data ? ` (this run: ${data.r.transform})` : ''}${lt >= 1 && lt <= 4 ? `; loss type ${lt} (${LOSS_TYPES[lt]}) is not a squared error, so H is the squared-error curvature, shown for reference` : ''}.`,
-      `Regulariser: loss type ${lt} (${LOSS_TYPES[lt] ?? 'unknown'}) → ρ = ${lt === 5 ? `2·λ2 = ${2 * LAM2}` : lt === 6 ? `2·λ1 = ${2 * LAM1}` : '0 (no β penalty)'} in every direction. Flags: “set by the regulariser” when ρ > 0 and λ_min < ${thr}·ρ; “not determined by the data” when λ_min ≤ ${NULL_REL}·trace(H). The L2 term pulls a weakly determined split towards the equal split (the minimum-norm β with the same Σβ); the bottom plot shows each β, the equal split (×) and its range over the near-best starts (δ = ${rel}, ${near.starts.size} start(s)).`,
+      `Regulariser: loss type ${lt} (${LOSS_TYPES[lt] ?? 'unknown'}) → ρ = ${lt === 5 ? rho('λ2', LAM2) : lt === 6 ? rho('λ1', LAM1) : '0 (no β penalty)'} in every direction. Flags: “set by the regulariser” when ρ > 0 and λ_min < ${thr}·ρ; “not determined by the data” when λ_min ≤ ${NULL_REL}·trace(H). The L2 term pulls a weakly determined split towards the equal split (the minimum-norm β with the same Σβ); the bottom plot shows each β, the equal split (×) and its range over the near-best starts (δ = ${rel}, ${near.starts.size} start(s)).`,
       'Reference run (TFOpt 0.2.0 finding): MYC’s TF-level β against S_77 was 0.20/0.80 in an earlier run and 0.55/0.45 in 0.2.0, near the equal split: a split the data barely determine, pinned by the L2 term.',
-      `${splits.length} TF(s) analysed${one.length ? `; skipped (fewer than 2 components with a series): ${one.join(', ')}` : ''}. ${reg.length ? `Set by the regulariser: ${reg.join(', ')}.` : 'No split is set by the regulariser.'} ${nd.length ? `Not determined by the data: ${nd.join(', ')}.` : 'Every split is determined by the data.'}${skipped.length ? ` Components without a series (not in H): ${skipped.join('; ')}.` : ''} Click a TF to select it.`,
+      `${splits.length} TF(s) analysed${one.length ? `; skipped (fewer than 2 components with a series): ${one.join(', ')}` : ''}. ${s === null && data ? 'Whether the regulariser sets a split is not known.' : reg.length ? `Set by the regulariser: ${reg.join(', ')}.` : 'No split is set by the regulariser.'} ${nd.length ? `Not determined by the data: ${nd.join(', ')}.` : 'Every split is determined by the data.'}${skipped.length ? ` Components without a series (not in H): ${skipped.join('; ')}.` : ''} Click a TF to select it.`,
     ]
   })
 </script>

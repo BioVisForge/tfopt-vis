@@ -11,11 +11,11 @@
 
   let { bundle, report }: PanelProps = $props()
   let ew = $state.raw<Table | null>(null)
-  let in4 = $state.raw<{ edges: Edge[] | null; notes: string[] }>({ edges: null, notes: [] })
+  let in4 = $state.raw<{ edges: Edge[] | null; byReference: boolean; notes: string[] }>({ edges: null, byReference: false, notes: [] })
   // both in one update: the histograms and the excluded edges change together
   $effect(() => {
     Promise.all([bundle.table('edge_weights'), provenanceInputs(bundle)]).then(([e, p]) => {
-      in4 = { edges: p.input4, notes: p.notes.filter((n) => n.includes('input4')) }
+      in4 = { edges: p.input4, byReference: p.byReference, notes: p.notes.filter((n) => n.includes('input4')) }
       ew = e
     })
   })
@@ -60,8 +60,10 @@
   </div>
   {#if in4.edges}
     <p class="excl" data-testid="excluded-edges">
-      Excluded input4 edges: {excluded.length ? excluded.map((e) => `${e.tf} → ${e.mrna}`).join(', ') : 'none'}
+      Excluded input4 edges: {excluded.length ? bundle.names.text(excluded.map((e) => `${e.tf} → ${e.mrna}`).join(', ')) : 'none'}
     </p>
+  {:else if in4.byReference}
+    <p class="excl" data-testid="excluded-edges">The network is stored by reference, so input4.csv is not in this bundle: excluded edges are not known.</p>
   {:else}
     <p class="excl" data-testid="excluded-edges">provenance/inputs/input4.csv is absent: excluded edges are not known.</p>
   {/if}

@@ -72,7 +72,7 @@
 </script>
 
 {#if !pts}<Loading />{:else}
-  <label>Residuals of <select bind:value={scope}><option value="all">all targets</option><option value="target">the selected target ({key})</option></select></label>
+  <label>Residuals of <select bind:value={scope}><option value="all">all targets</option><option value="target">the selected target ({bundle.names.label(key)})</option></select></label>
   <div class="grid">
     <Plot height={220} grid x={{ label: 'Residual' }} y={{ label: 'Density' }}>
       <RectY data={hist} x1="x1" x2="x2" y1={0} y2="density" fill="#9ecae1" stroke="white" />

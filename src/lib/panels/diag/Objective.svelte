@@ -9,6 +9,7 @@
   import type { PanelProps } from '../types'
   import { canResim, loadResim } from '../../resim/load'
   import { LOSS_TYPES } from '../../resim/engine'
+  import { hasPenalty, type Penalty } from '../../resim/penalty'
   import { startParams, startRows } from '../../derive/starts'
   import { startObjectives, type StartObjective } from '../../derive/diag-checks'
   import { expTick, fmt } from '../common'
@@ -19,7 +20,7 @@
   const ps = usePanelState(untrack(() => bundle))
   let scale = $state(ps.get<'log' | 'linear'>('scale', 'log'))
   $effect(() => ps.set('scale', scale))
-  let res = $state.raw<{ rows: StartObjective[]; lossType: number; diag: { data: number | null; reg: number | null } | null; error: string | null } | null>(null)
+  let res = $state.raw<{ rows: StartObjective[]; lossType: number; penalty?: Penalty; diag: { data: number | null; reg: number | null } | null; error: string | null } | null>(null)
   $effect(() => {
     const diag = bundle.fileEntry('provenance/diagnostics.json')
       ? bundle.json<Record<string, unknown>>('provenance/diagnostics.json').then(
@@ -32,7 +33,7 @@
       return
     }
     Promise.all([loadResim(bundle), startParams(bundle), startRows(bundle), diag])
-      .then(([r, p, s, d]) => (res = { rows: startObjectives(r, p, s), lossType: r.lossType, diag: d, error: null }))
+      .then(([r, p, s, d]) => (res = { rows: startObjectives(r, p, s), lossType: r.lossType, penalty: r.penalty, diag: d, error: null }))
       .catch((e: Error) => (res = { rows: [], lossType: Number(bundle.meta.config.loss_type ?? 0), diag: null, error: e.message }))
   })
   const label = (s: StartObjective) => `start ${s.start}${s.selected ? ' (selected)' : ''}`
@@ -58,8 +59,9 @@
     report.notes = res.error
       ? [res.error]
       : [
-          `Loss type ${res.lossType} (${LOSS_TYPES[res.lossType] ?? 'unknown'}): mean over targets × RNA times of the loss of observed − prediction, plus λ1·Σ|β| + λ2·Σβ² (type 5) or λ1·Σβ² (type 6), λ1 = λ2 = 1e-6; recomputed by the engine from each start’s α and β.`,
-          `Largest |recomputed − multistart.objective| over ${res.rows.length} starts: ${fmt(worst, 3)}. × marks multistart.objective on the total row.${scale === 'log' ? ' Zero terms are not drawn on the log axis (listed in the data).' : ''}`,
+          ...(res.penalty?.reason ? [res.penalty.reason] : []),
+          `Loss type ${res.lossType} (${LOSS_TYPES[res.lossType] ?? 'unknown'}): mean over targets × RNA times of the loss of observed − prediction, plus s·(λ1·Σ|β| + λ2·Σβ²) (type 5) or s·λ1·Σβ² (type 6), λ1 = λ2 = 1e-6${hasPenalty(res.lossType) && res.penalty?.scale != null ? `, s = ${res.penalty.scale.toPrecision(6)} (${res.penalty.lossVersion === 2 ? 'penalty_scale of the run, loss_version 2' : 'no loss_version recorded: the penalty is not scaled'})` : ''}; recomputed by the engine from each start’s α and β.`,
+          `Largest |recomputed − multistart.objective| over ${res.rows.length} starts: ${res.penalty?.scale === null ? 'n/a' : fmt(worst, 3)}. × marks multistart.objective on the total row.${scale === 'log' ? ' Zero terms are not drawn on the log axis (listed in the data).' : ''}`,
           sel && res.diag
             ? `Selected start ${sel.start}: diagnostics.json data_fitting_loss = ${res.diag.data === null ? 'n/a' : fmt(res.diag.data, 6)}, regularization_loss = ${res.diag.reg === null ? 'n/a' : fmt(res.diag.reg, 6)}; recomputed ${fmt(sel.data, 6)} and ${fmt(sel.regularization, 6)}.`
             : 'provenance/diagnostics.json is not in this bundle (or unreadable): no reference values for the selected start.',

@@ -1,17 +1,19 @@
 <!-- Plot used by every panel: SveltePlot's Plot plus the export spec (PlotView). `zoom` (true or a
      key) makes it zoomable on screen (ZoomGroup: Ctrl/⌘ + wheel, toolbar, keyboard, pan mode,
      linked or per-facet views). Exports show the full data range, or the view the user zoomed to
-     when the export dialog's "export current view" is on. -->
+     when the export dialog's "export current view" is on. Ids are drawn as gene symbols (setNames). -->
 <script lang="ts">
-  import { getExportMode } from './context'
+  import { getExportMode, getNames, nameOptions } from './context'
   import PlotView from './zoom/PlotView.svelte'
   import ZoomGroup from './zoom/ZoomGroup.svelte'
   import { withView } from './zoom/zoom.svelte'
 
-  let { children, zoom = false, ...rest }: Record<string, any> = $props()
+  let { children, zoom = false, ...given }: Record<string, any> = $props()
+  const names = getNames()
+  const rest = $derived(nameOptions(given, names()))
   const exp = getExportMode()
   // svelte-ignore state_referenced_locally
-  const zkey = typeof zoom === 'string' ? zoom : String(rest.title ?? 'plot')
+  const zkey = typeof zoom === 'string' ? zoom : String(given.title ?? 'plot')
   // svelte-ignore state_referenced_locally
   const label = String(rest.title ?? 'plot')
   // svelte-ignore state_referenced_locally

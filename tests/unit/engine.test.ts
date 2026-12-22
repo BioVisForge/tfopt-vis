@@ -58,9 +58,9 @@ describe('numerics as NumPy / SciPy', () => {
   })
   it('objective: loss types and the regulariser of loss 5', () => {
     const o = Float64Array.from([1, 2]), p = Float64Array.from([0, 2])
-    expect(objective(o, p, [0.5, 0.5], 0)).toEqual({ data: 0.5, regularization: 0, total: 0.5 })
-    expect(objective(o, p, [0.5, -0.5], 5).regularization).toBeCloseTo(1e-6 * 1 + 1e-6 * 0.5, 20)
-    expect(objective(o, p, [], 1).data).toBe(0.5)
+    expect(objective(o, p, [0.5, 0.5], 0, 1)).toEqual({ data: 0.5, regularization: 0, total: 0.5 })
+    expect(objective(o, p, [0.5, -0.5], 5, 1).regularization).toBeCloseTo(1e-6 * 1 + 1e-6 * 0.5, 20)
+    expect(objective(o, p, [], 1, 1).data).toBe(0.5)
     expect(r2(Float64Array.from([1, 2, 3]), Float64Array.from([1, 2, 3]))).toBe(1)
     expect(Number.isNaN(r2(Float64Array.from([1, 1]), Float64Array.from([1, 1])))).toBe(true)
   })

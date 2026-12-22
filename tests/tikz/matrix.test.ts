@@ -12,7 +12,7 @@ import { zipSource } from '../unit/helpers'
 
 const IN = resolve('test-results/tikz')
 const OUT = resolve('test-results/tikz-matrix')
-const BUNDLES = ['synthetic', 'synthetic-none', 'synthetic-softplus']
+const BUNDLES = ['synthetic', 'synthetic-none', 'synthetic-softplus', 'v1.1-synthetic-l6']
 const targets = Object.keys(TARGETS) as TargetName[]
 const prov = { bundleIds: ['tfopt-test'], commits: ['TFOpt test'], panelId: '', viewerVersion: 'test', exportDate: 'test' }
 
@@ -88,7 +88,7 @@ describe.each(BUNDLES)('%s', (bundle) => {
   })
 
   it('writes the files to compile, with probe points from the bundle', async () => {
-    const b = await LoadedBundle.open(zipSource(bundle))
+    const b = await LoadedBundle.open(zipSource(bundle.replace('v1.1-', 'v1.1/')))
     const full = bundle === 'synthetic'
     for (const id of panelsOf(bundle)) {
       const models = modelsOf(bundle, id)

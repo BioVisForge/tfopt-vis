@@ -5,6 +5,42 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+Support for TFOpt 0.3.0 (bundle schema 1.1). The version now follows TFOpt's: there is no tfopt-vis 0.2.0.
+
+### Fixed
+
+- The objective of losses 5 and 6 for TFOpt 0.3.0 bundles. TFOpt 0.3.0 (`loss_version` 2) multiplies the β penalty by
+  `penalty_scale`, the mean variance over time of the observed series; tfopt-vis 0.1.0 did not. This affects the
+  Diagnostics objective, What-if and the β-split curvature. Bundles of TFOpt 0.2.0 keep the unscaled penalty. When the
+  scale is not recorded the objective is shown as not available, with the reason.
+
+### Added
+
+- TFOpt's bundle contract 1.1, vendored unchanged from TFOpt `v0.3.0`, beside 1.0. Each bundle is checked against its own
+  version.
+- Gene symbols on every plot, list, note and export of a 1.1 bundle, whose tables hold UniProt accessions. An id without
+  a symbol is shown as it is; ids that share a symbol are shown as "symbol (id)". Data, links and joins keep the ids, and
+  CSV files have both. The context bar and the command palette search by either.
+- Overview: study and condition, units and value types as declared, the network's sources, licences, hashes and storage,
+  the input files as given and as read, and the list of provenance files.
+- Licence limits of the network (non-commercial, no redistribution) in every figure, CSV and report export.
+- Inputs & coverage: the input rows TFOpt could not map, and why excluded edges are unknown when the network is stored by
+  reference.
+- Network: the sign recorded in the source network (`sign_in_network` in the data), apart from the fitted sign. Weights:
+  what the signs of α and β mean, as TFOpt words it.
+- Compare warns when loss 5 or 6 runs have different loss versions, when the input files or the networks differ, and when only
+  one run uses canonical ids.
+
+### Changed
+
+- Settings that are absolute paths are shown by their last part, and Compare does not count different folders as
+  different settings. Different input files are named in a warning, by sha256.
+- SVG exports hold the provenance line as metadata, so it is there without the footer too.
+- Test fixtures written by TFOpt 0.3.0 in `tests/fixtures/v1.1`; the 0.2.0 fixtures stay as they are, for schema 1.0. The
+  what-if reference is computed by TFOpt 0.3.0 on both (95 scenarios).
+
 ## [0.1.0] - 2026-12-01
 
 The first release: tfopt-vis, the architectural twin of kinopt-vis 0.2.0 for TFOpt 0.2.0 run bundles.
@@ -41,5 +77,6 @@ The first release: tfopt-vis, the architectural twin of kinopt-vis 0.2.0 for TFO
   an example per target; the Pages demo with TFOpt's synthetic example.
 - Design: plotting audit of TFOpt 0.2.0 (`docs/design/PLOT_AUDIT.md`) and the mapping memo (`docs/design/MAPPING.md`).
 
-[Unreleased]: https://github.com/BioVisForge/tfopt-vis/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/BioVisForge/tfopt-vis/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/BioVisForge/tfopt-vis/compare/v0.1.0...v0.3.0
 [0.1.0]: https://github.com/BioVisForge/tfopt-vis/releases/tag/v0.1.0
