@@ -105,7 +105,7 @@ jobs:
         env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' }
         run: |
           python tests/fixtures/make_fixtures.py --out "$RUNNER_TEMP/regen"
-          python tests/fixtures/compare_fixtures.py tests/fixtures "$RUNNER_TEMP/regen"
+          python tests/fixtures/compare_fixtures.py tests/fixtures/v1.1 "$RUNNER_TEMP/regen"
       - name: Recompute the what-if reference with TFOpt and compare it with the committed one
         env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1' }
         run: |

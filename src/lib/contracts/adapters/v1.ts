@@ -14,7 +14,7 @@ const valuesOf = (v: any): InputValues => ({ type: String(v.value_type), baselin
 /** By minor: 1.1 only adds to 1.0 (tables, columns, manifest fields), and each bundle is checked against its own. */
 const CONTRACTS: VendoredContract[] = [
   { contract: '1.0', provisional: false },
-  { contract: '1.1', provisional: true },
+  { contract: '1.1', provisional: false },
 ]
 
 /** TFOpt bundle_schema 1.x. */
