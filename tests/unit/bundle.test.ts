@@ -129,10 +129,10 @@ describe('warnings only', () => {
     const b = await LoadedBundle.open(zipSource('variants/noncore-missing-unlisted'))
     expect(b.warnings.join()).toMatch(/regulatory_load/)
   })
-  it('newer minor (1.1) with an extra table and column: opens with a notice', async () => {
-    const b = await LoadedBundle.open(zipSource('variants/newer-minor'))
+  it('newer minor (1.2) with an extra table and column: opens with a notice', async () => {
+    const b = await LoadedBundle.open(zipSource('v1.1/newer-minor'))
     expect(b.verifyState).toBe('verified')
-    expect(b.notices.join()).toMatch(/1\.1 is newer/)
+    expect(b.notices.join()).toMatch(/1\.2 is newer/)
     expect(b.unknownTables().map((f) => f.table)).toEqual(['future_table'])
     const m = await b.table('metrics')
     expect(m.columns.future_column).toBeDefined()

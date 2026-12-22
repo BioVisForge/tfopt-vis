@@ -173,3 +173,4 @@ __pycache__/
 # committed test fixtures: synthetic bundles written by TFOpt (tests/fixtures/SOURCE.md)
 !tests/fixtures/*.tfopt.zip
 !tests/fixtures/variants/*.tfopt.zip
+!tests/fixtures/v1.1/*.zip

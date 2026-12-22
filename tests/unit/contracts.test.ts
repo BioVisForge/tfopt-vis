@@ -5,8 +5,8 @@ import { applyContract, ContractError } from '../../src/lib/contracts/index'
 import { contractTables, coreTables, tableSpec, parquetDtype } from '../../src/lib/contracts/tables'
 import { FIX } from './helpers'
 
-const manifest = () => {
-  const files = unzipSync(new Uint8Array(readFileSync(`${FIX}/synthetic.tfopt.zip`)))
+const manifest = (name = 'synthetic') => {
+  const files = unzipSync(new Uint8Array(readFileSync(`${FIX}/${name}.tfopt.zip`)))
   const k = Object.keys(files).find((n) => n.endsWith('manifest.json'))!
   return JSON.parse(new TextDecoder().decode(files[k]))
 }
@@ -26,11 +26,35 @@ describe('contract and adapter', () => {
     expect(r.meta.files.find((f) => f.path === 'resim/tf_series.parquet')?.table).toBe('tf_series')
   })
   it('accepts a newer minor with a notice and validates its structure', () => {
-    const m = manifest()
+    const m = manifest('v1.1/synthetic')
     m.bundle_schema = '1.7'
-    expect(applyContract(m).notices.join(' ')).toMatch(/newer than this viewer knows/)
+    const r = applyContract(m)
+    expect(r.contract).toBe('1.1')
+    expect(r.notices.join(' ')).toMatch(/newer than this viewer knows \(1\.1\)/)
     delete m.producer
     expect(() => applyContract(m)).toThrow(ContractError)
+  })
+  it('checks each bundle against its own version: 1.1 needs its new fields, 1.0 does not', () => {
+    const m = manifest('v1.1/synthetic')
+    const r = applyContract(m)
+    expect(r.contract).toBe('1.1')
+    expect(r.notices.join(' ')).not.toMatch(/newer/)
+    expect(r.meta.sourceInputs.map((i) => i.name)).toEqual(['input1', 'input3'])
+    expect(r.meta.network).toMatchObject({ format: 'ptmweave-network/1', byReference: false, nonCommercial: false, edgesUsed: 8, sources: [{ name: 'input4', scoreKind: 'none' }] })
+    expect(r.meta.time?.input3).toMatchObject({ unit: 'min', minutes: [5, 15, 30, 60, 90, 120, 180, 240, 360] })
+    expect(r.meta.values).toMatchObject({ fittedScale: 'linear_fc', input1: { type: 'linear_fc', baseline: null } })
+    expect(r.meta.weightSigns?.beta).toMatch(/negative/)
+    expect(r.meta.study).toBeNull()
+    delete m.network_provenance
+    expect(() => applyContract(m)).toThrow(/bundle schema 1\.1/)
+    const old = applyContract(manifest()).meta
+    expect([old.network, old.time, old.values, old.study, old.weightSigns]).toEqual([null, null, null, null, null])
+    expect([old.sourceInputs, old.unresolved]).toEqual([[], []])
+  })
+  it('reads a study, unmapped rows and a network stored by reference', () => {
+    expect(applyContract(manifest('v1.1/synthetic-study')).meta.study).toMatchObject({ name: 'synthetic-study', condition: 'default' })
+    expect(applyContract(manifest('v1.1/synthetic-l6')).meta.unresolved).toEqual([expect.objectContaining({ table: 'input3', input: 'NOT_MAPPED', status: 'unknown' })])
+    expect(applyContract(manifest('v1.1/synthetic-reference')).meta.network).toMatchObject({ byReference: true, noRedistribution: true })
   })
   it('rejects invalid manifests with details', () => {
     const m = manifest()
@@ -56,6 +80,10 @@ describe('contract and adapter', () => {
     expect(coreTables('1.0').sort()).toEqual(['edge_weights', 'estimated', 'metrics', 'multistart', 'observed', 'regulator_weights', 'residuals'])
     expect(tableSpec('1.0', 'tf_series')?.kind).toBe('resim')
     expect(tableSpec('1.0', 'prediction_check')?.columns.map((c) => c.name)).toContain('negative')
+  })
+  it('1.1 adds the core table entities and keeps every 1.0 table and column', () => {
+    expect(coreTables('1.1')).toContain('entities')
+    for (const t of contractTables('1.0')) expect(tableSpec('1.1', t.name)!.columns.map((c) => c.name)).toEqual(expect.arrayContaining(t.columns.map((c) => c.name)))
   })
   it('maps Parquet types to contract dtypes', () => {
     expect(parquetDtype({ type: 'DOUBLE' })).toBe('float64')
