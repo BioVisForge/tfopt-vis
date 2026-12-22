@@ -60,7 +60,7 @@
   </div>
   {#if in4.edges}
     <p class="excl" data-testid="excluded-edges">
-      Excluded input4 edges: {excluded.length ? excluded.map((e) => `${e.tf} → ${e.mrna}`).join(', ') : 'none'}
+      Excluded input4 edges: {excluded.length ? bundle.names.text(excluded.map((e) => `${e.tf} → ${e.mrna}`).join(', ')) : 'none'}
     </p>
   {:else}
     <p class="excl" data-testid="excluded-edges">provenance/inputs/input4.csv is absent: excluded edges are not known.</p>

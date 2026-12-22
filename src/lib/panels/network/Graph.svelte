@@ -102,8 +102,8 @@
     <label>Mode <select bind:value={mode}><option value="contribution">contribution</option><option value="knockout">knockout (ΔAUC)</option><option value="alpha">α</option></select></label>
     <label>Sign <select bind:value={sign}><option value="all">all</option><option value="positive">positive</option><option value="negative">negative</option></select></label>
     <label>Min α <input type="number" min="0" max="1" step="0.05" bind:value={minAlpha} style="width:5em" /></label>
-    <label>TF <select bind:value={tfFilter}><option value="">all</option>{#each tfOptions as t (t)}<option value={t}>{t}</option>{/each}</select></label>
-    <label>Target <select bind:value={targetFilter}><option value="">all</option>{#each targetOptions as t (t)}<option value={t}>{t}</option>{/each}</select></label>
+    <label>TF <select bind:value={tfFilter}><option value="">all</option>{#each tfOptions as t (t)}<option value={t}>{bundle.names.full(t)}</option>{/each}</select></label>
+    <label>Target <select bind:value={targetFilter}><option value="">all</option>{#each targetOptions as t (t)}<option value={t}>{bundle.names.full(t)}</option>{/each}</select></label>
   </div>
   {#if !edges.length}<p class="none">No edge passes the filters.</p>{/if}
   <Plot height={Math.max(260, 34 * Math.max(layout.left.length, layout.right.length, 1) + 60)} inset={30} marginLeft={70} marginRight={90} x={{ axis: false, domain: [0, 1] }} y={{ axis: false, domain: [1, 0] }} color={{ scheme: COL, legend: true }}>

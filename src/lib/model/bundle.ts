@@ -7,6 +7,7 @@ import { decodeTable } from '../workers/client'
 import type { DataSource } from '../sources/types'
 import { enqueueRender } from '../ui/renderQueue'
 import { spanAsync } from '../perf/spans'
+import { buildNames, NO_NAMES, type Names } from './names'
 import type { BundleMeta, FileCheck, FileEntry, NpyArray, Problem, Table, VerifyState } from './types'
 
 /**
@@ -112,6 +113,8 @@ export class LoadedBundle {
   readonly problems: Problem[]
   readonly checks: FileCheck[]
   readonly verifyState: VerifyState
+  /** id → gene symbol, for text only (empty for schema 1.0). */
+  names: Names = NO_NAMES
 
   constructor(readonly source: DataSource, ins: Inspection) {
     this.meta = ins.meta
@@ -131,7 +134,14 @@ export class LoadedBundle {
   static async open(source: DataSource, opts: { unverified?: boolean; onProgress?: (done: number, total: number) => void } = {}): Promise<LoadedBundle> {
     const ins = await inspectBundle(source, opts.onProgress)
     if (ins.problems.length && !opts.unverified) throw new BundleRefused(source.label, ins.problems)
-    return new LoadedBundle(source, ins)
+    const b = new LoadedBundle(source, ins)
+    try {
+      b.names = await buildNames(b)
+    } catch (e) {
+      // only a bundle opened unverified can have an unreadable core table: its panels say so, labels stay ids
+      if (b.verified) throw e
+    }
+    return b
   }
 
   get label(): string {

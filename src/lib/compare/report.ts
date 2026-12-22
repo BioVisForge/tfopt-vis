@@ -14,7 +14,7 @@ export function deltasCsv(c: Comparison): string {
   for (const m of c.metrics) rows.push({ kind: 'metric', key: m.metric, a: m.a, b: m.b, delta: m.delta })
   for (const k of c.knockouts) rows.push({ kind: 'knockout_delta_auc', key: `${k.target} <- ${k.tf}`, a: k.a, b: k.b, delta: k.delta })
   const header = [`# tfopt-vis run comparison: A ${c.a.bundleId} vs B ${c.b.bundleId}`, '# delta = B - A; empty field = missing (null), never zero', ...(c.a.verified && c.b.verified ? [] : ['# UNVERIFIED: a compared bundle failed its integrity checks'])]
-  return header.join('\n') + '\n' + toCsv(rows, ['kind', 'key', 'time', 'a', 'b', 'delta', 'ratio'])
+  return header.join('\n') + '\n' + toCsv(c.names.empty ? rows : rows.map((r) => ({ ...r, key_label: c.names.text(String(r.key)) })), ['kind', 'key', ...(c.names.empty ? [] : ['key_label']), 'time', 'a', 'b', 'delta', 'ratio'])
 }
 
 export function reportHtml(c: Comparison, root: HTMLElement): string {
@@ -45,7 +45,7 @@ ${row('method / starts', `${c.a.method} / ${c.a.nStarts}`, `${c.b.method} / ${c.
 ${row('selected start', c.a.selectedStart, c.b.selectedStart)}
 ${row('config sha256', c.a.config, `${c.b.config}${c.sameConfig ? ' (same)' : ' (differs)'}`)}
 ${c.checks.map((x) => row(x.check, x.a, x.b)).join('')}
-<tr><th>weight alignment</th><td colspan=2>${esc(c.params.mode)}: ${esc(c.params.reason)} Only in A: ${esc(c.params.onlyA.join(', ') || 'none')}. Only in B: ${esc(c.params.onlyB.join(', ') || 'none')}.</td></tr>
+<tr><th>weight alignment</th><td colspan=2>${esc(c.params.mode)}: ${esc(c.params.reason)} Only in A: ${esc(c.names.text(c.params.onlyA.join(', ')) || 'none')}. Only in B: ${esc(c.names.text(c.params.onlyB.join(', ')) || 'none')}.</td></tr>
 </table>
 <h2>Configuration differences</h2>
 <table><tr><th>setting</th><th>A</th><th>B</th></tr>${c.configDiff.map((x) => row(x.key, x.a, x.b)).join('') || '<tr><td colspan=3>none</td></tr>'}</table>

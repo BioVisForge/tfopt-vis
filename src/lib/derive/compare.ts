@@ -4,6 +4,7 @@
  * rows present in only one run are listed, never dropped. Adapted from kinopt-vis src/lib/derive/compare.ts (see NOTICE).
  */
 import type { LoadedBundle } from '../model/bundle'
+import { Names } from '../model/names'
 import { alignParameters, type Alignment, type ParamDelta } from '../transforms/compare'
 import { bool, num, str } from '../transforms/table'
 import { loadTargetPoints } from './targets'
@@ -43,6 +44,8 @@ export interface Comparison {
   checks: { check: string; a: string; b: string }[]
   targetsOnlyA: string[]
   targetsOnlyB: string[]
+  /** Labels for text about both runs. */
+  names: Names
 }
 
 const info = (b: LoadedBundle): RunInfo => ({
@@ -134,5 +137,6 @@ export async function compareRuns(A: LoadedBundle, B: LoadedBundle): Promise<Com
     checks,
     targetsOnlyA: [...tA].filter((s) => !tB.has(s)),
     targetsOnlyB: [...tB].filter((s) => !tA.has(s)),
+    names: Names.merge(A.names, B.names),
   }
 }

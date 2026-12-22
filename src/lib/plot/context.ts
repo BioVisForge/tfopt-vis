@@ -1,4 +1,5 @@
 import { getContext, setContext, onDestroy } from 'svelte'
+import { NO_NAMES, type Names } from '../model/names'
 import { FigureCollector, type MarkKind, type MarkSpec, type PlotSpec } from './spec'
 
 /** Export mode: set by the offscreen export host. */
@@ -15,6 +16,7 @@ export interface ExportMode {
 const EXPORT = Symbol('tov-export')
 const COLLECT = Symbol('tov-collector')
 const PLOT = Symbol('tov-plot')
+const NAMES = Symbol('tov-names')
 
 /** Canvas layers above this many elements are rasterised in vector exports (measured, docs/decisions/0002). */
 export const VECTOR_MAX = 50_000
@@ -30,6 +32,36 @@ export function setCollector(c: FigureCollector) {
 }
 export function getCollector(): FigureCollector | undefined {
   return getContext(COLLECT)
+}
+
+/** Gene symbols for the text drawn below this component (a getter: the active bundle can change). */
+export function setNames(names: () => Names) {
+  setContext(NAMES, names)
+}
+export function getNames(): () => Names {
+  return getContext<(() => Names) | undefined>(NAMES) ?? (() => NO_NAMES)
+}
+
+/** Tick formats made by `nameOptions`: TikZ uses them for its category labels. */
+export const nameFormats = new WeakSet<object>()
+
+/** Plot options with ids replaced by their labels in titles, axis labels and band ticks; the domains keep the ids. */
+export function nameOptions(o: Record<string, any>, names: Names): Record<string, any> {
+  if (names.empty) return o
+  const out = { ...o }
+  for (const k of ['title', 'subtitle', 'caption']) if (typeof o[k] === 'string') out[k] = names.text(o[k])
+  for (const k of ['x', 'y', 'fx', 'fy']) {
+    const a = o[k]
+    if (!a || typeof a !== 'object') continue
+    const b = { ...a }
+    if (typeof a.label === 'string') b.label = names.text(a.label)
+    if (a.type === 'band' && a.domain?.some((d: unknown) => typeof d === 'string' && names.text(d) !== d)) {
+      b.tickFormat = (d: unknown, ...rest: unknown[]) => names.text(String(typeof a.tickFormat === 'function' ? a.tickFormat(d, ...rest) : d))
+      nameFormats.add(b.tickFormat)
+    }
+    out[k] = b
+  }
+  return out
 }
 
 export function registerPlot(options: () => Record<string, any>): PlotSpec | undefined {

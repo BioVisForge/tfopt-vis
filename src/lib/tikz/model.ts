@@ -4,6 +4,7 @@
  */
 import { confidenceInterval } from 'svelteplot/helpers/math.js'
 import type { MarkSpec, PlotSpec } from '../plot/spec'
+import { nameFormats } from '../plot/context'
 import { linregress } from '../transforms/stats'
 import { boxStats } from '../transforms/box'
 import { cssToHex } from './color'
@@ -14,6 +15,8 @@ export interface AxisModel {
   label: string
   domain: [number, number]
   categories?: string[]
+  /** how the categories are written, when not as they are (gene symbols for ids) */
+  categoryText?: string[]
   reverse: boolean
   /** ticks and their labels chosen by the panel; empty = the layout chooses */
   ticks?: number[]
@@ -78,7 +81,8 @@ function axis(spec: PlotSpec, k: 'x' | 'y'): AxisModel {
   if (s && ['band', 'point', 'ordinal'].includes(s.type)) {
     const categories = (s.domain as unknown[]).map(String)
     // categories read top to bottom on screen
-    return { ...base, kind: o.axis === false ? 'hidden' : 'band', domain: [-0.5, categories.length - 0.5], categories, reverse: k === 'y' }
+    const categoryText = typeof o.tickFormat === 'function' && nameFormats.has(o.tickFormat) ? categories.map((c, i) => String(o.tickFormat(c, i, categories))) : undefined
+    return { ...base, kind: o.axis === false ? 'hidden' : 'band', domain: [-0.5, categories.length - 0.5], categories, ...(categoryText ? { categoryText } : {}), reverse: k === 'y' }
   }
   const d = ((s?.domain ?? [0, 1]) as unknown[]).map(Number)
   const lo = Math.min(...d)

@@ -493,7 +493,7 @@ export function layoutFigure(models: PlotModel[], opt: TikzOptions, preset: Tikz
   const maxYLabel = Math.min(width * 0.4, 48)
   const yTickWidth = (m: PlotModel) => {
     if (m.x.kind === 'hidden' || m.y.kind === 'hidden') return 0
-    if (m.y.categories) return Math.max(0, ...abbreviate(m.y.categories.map(cleanName), f.tick, maxYLabel).short.map((s) => textWidth(s, f.tick)))
+    if (m.y.categories) return Math.max(0, ...abbreviate((m.y.categoryText ?? m.y.categories).map(cleanName), f.tick, maxYLabel).short.map((s) => textWidth(s, f.tick)))
     // the axis height is not known yet: the widest label over typical heights
     return Math.max(0, ...[14, 25, 40, 60].flatMap((h) => numericTicks(m.y, widen(m.y), h, false, f.tick, opt.yTicks).ticks.map((t) => tickWidth(t, f.tick))))
   }
@@ -512,7 +512,7 @@ export function layoutFigure(models: PlotModel[], opt: TikzOptions, preset: Tikz
   const xAxes = models.map((m) => {
     const local: string[] = []
     if (m.x.kind === 'hidden') return { ticks: [] as Tick[], rotate: 0 as 0 | 45 | 90, exponent: 0, notes: local }
-    if (m.x.categories) return { ...xCategories(m.x.categories, axisW / m.x.categories.length, f.tick, opt.xRotate, local), exponent: 0, notes: local }
+    if (m.x.categories) return { ...xCategories(m.x.categoryText ?? m.x.categories, axisW / m.x.categories.length, f.tick, opt.xRotate, local), exponent: 0, notes: local }
     if (m.x.ticks && m.x.tickText) {
       // the panel's own labels (time points) are categories at numeric positions: rotate before thinning
       const [lo, hi] = m.x.domain
@@ -590,7 +590,7 @@ export function layoutFigure(models: PlotModel[], opt: TikzOptions, preset: Tikz
       let yTicks: Tick[] = []
       let yExp = 0
       if (m.y.kind !== 'hidden' && m.x.kind !== 'hidden') {
-        if (m.y.categories) yTicks = yCategories(m.y.categories, box.h / m.y.categories.length, f.tick, maxYLabel, yn)
+        if (m.y.categories) yTicks = yCategories(m.y.categoryText ?? m.y.categories, box.h / m.y.categories.length, f.tick, maxYLabel, yn)
         else {
           const t = numericTicks(m.y, dom.y, box.h, false, f.tick, opt.yTicks)
           yTicks = t.ticks

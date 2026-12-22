@@ -4,6 +4,8 @@ import { checkCanvasSize, physChunk, pngPixelSize, textChunk, withChunks } from 
 import { exportFilename, provenanceText, LAYOUT_PX_PER_MM, type ExportSettings, type Provenance } from './settings'
 import { fontBase64, FONT_FAMILY } from './fonts'
 import { resolveOptions } from '../tikz/options'
+import { NO_NAMES } from '../model/names'
+import type { LoadedBundle } from '../model/bundle'
 import { toCsv } from '../transforms/table'
 import { span, spanAsync } from '../perf/spans'
 import { panelViews, viewCaption } from '../plot/zoom/views'
@@ -108,6 +110,12 @@ export async function svgToPdf(c: Composed, t: ExportTarget, prov: Provenance): 
   return new Uint8Array(doc.output('arraybuffer'))
 }
 
+/** The plotted rows, with the gene symbol beside every id. */
+function csvRows(t: ExportTarget, r: Rendered) {
+  const rows = t.report?.rows.length ? t.report.rows : r.report.rows
+  return ((t.props.bundle as LoadedBundle | undefined)?.names ?? NO_NAMES).rows(rows)
+}
+
 export function csvWithHeader(t: ExportTarget, prov: Provenance, rows: Record<string, unknown>[]): string {
   const cols = rows.length ? Object.keys(rows[0]) : []
   const header = [
@@ -146,7 +154,7 @@ async function renderAs(t: ExportTarget, fmt: Format, s: ExportSettings): Promis
   const name = (ext: string) => exportFilename(t.id, t.bundleIds, ext)
   const r = await spanAsync('export render', t.id, () => renderOffscreen(t, s))
   try {
-    if (fmt === 'csv') return { name: name('csv'), data: enc(csvWithHeader(t, prov, t.report?.rows.length ? t.report.rows : r.report.rows)), mime: 'text/csv' }
+    if (fmt === 'csv') return { name: name('csv'), data: enc(csvWithHeader(t, prov, csvRows(t, r))), mime: 'text/csv' }
     if (fmt === 'svg') return { name: name('svg'), data: enc(compose(t, r, s, s.svgEmbedFont).svg), mime: 'image/svg+xml' }
     if (fmt === 'png') {
       const c = compose(t, r, s, true)

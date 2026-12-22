@@ -36,8 +36,8 @@
   const named = $derived(tfs.length > MAX_TFS ? tfs.slice(0, MAX_TFS - 1) : tfs)
   const OTHER = 'other TF'
   const NONE = 'no dominant TF'
-  const scheme = $derived(Object.fromEntries([...named.map((k, i) => [k, okabeIto[i]]), ...(tfs.length > named.length ? [[OTHER, '#999999']] : []), ...((result?.cells ?? []).some((c) => !c.tf) ? [[NONE, '#ffffff']] : [])]))
-  const cells = $derived((result?.cells ?? []).map((c) => ({ ...c, col: label(c), group: !c.tf ? NONE : named.includes(c.tf) ? c.tf : OTHER })))
+  const scheme = $derived(Object.fromEntries([...named.map((k, i) => [bundle.names.label(k), okabeIto[i]]), ...(tfs.length > named.length ? [[OTHER, '#999999']] : []), ...((result?.cells ?? []).some((c) => !c.tf) ? [[NONE, '#ffffff']] : [])]))
+  const cells = $derived((result?.cells ?? []).map((c) => ({ ...c, col: label(c), group: !c.tf ? NONE : named.includes(c.tf) ? bundle.names.label(c.tf) : OTHER })))
   const showShare = $derived(starts.length > 0 && starts.length <= 16)
   const ink = (hex: string) => {
     const v = parseInt(hex.slice(1), 16)
