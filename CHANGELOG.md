@@ -25,18 +25,19 @@ Support for TFOpt 0.3.0 (bundle schema 1.1). The version now follows TFOpt's: th
   CSV files have both. The context bar and the command palette search by either.
 - Overview: study and condition, units and value types as declared, the network's sources, licences, hashes and storage,
   the input files as given and as read, and the list of provenance files.
-- Licence limits of the network (non-commercial, no redistribution) in every export.
+- Licence limits of the network (non-commercial, no redistribution) in every figure, CSV and report export.
 - Inputs & coverage: the input rows TFOpt could not map, and why excluded edges are unknown when the network is stored by
   reference.
 - Network: the sign recorded in the source network (`sign_in_network` in the data), apart from the fitted sign. Weights:
   what the signs of α and β mean, as TFOpt words it.
-- Compare warns when loss 5 or 6 runs have different loss versions, when the networks differ, and when only one run uses
-  canonical ids.
+- Compare warns when loss 5 or 6 runs have different loss versions, when the input files or the networks differ, and when only
+  one run uses canonical ids.
 
 ### Changed
 
 - Settings that are absolute paths are shown by their last part, and Compare does not count different folders as
-  different settings.
+  different settings. Different input files are named in a warning, by sha256.
+- SVG exports hold the provenance line as metadata, so it is there without the footer too.
 - Test fixtures written by TFOpt 0.3.0 in `tests/fixtures/v1.1`; the 0.2.0 fixtures stay as they are, for schema 1.0. The
   what-if reference is computed by TFOpt 0.3.0 on both (95 scenarios).
 

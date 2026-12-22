@@ -112,11 +112,19 @@ export async function svgToPdf(c: Composed, t: ExportTarget, prov: Provenance): 
   return new Uint8Array(doc.output('arraybuffer'))
 }
 
+/** The provenance line inside the SVG file, so that it is there without the footer too (as in PNG and PDF). */
+export function withMetadata(svg: string, prov: Provenance): string {
+  const text = provenanceText(prov).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return svg.replace('<defs>', () => `<metadata>${text}</metadata><defs>`)
+}
+
 /** The plotted rows, with the gene symbol beside every id. */
 function csvRows(t: ExportTarget, r: Rendered) {
   const rows = t.report?.rows.length ? t.report.rows : r.report.rows
-  return ((t.props.bundle as LoadedBundle | undefined)?.names ?? NO_NAMES).rows(rows)
+  return namesOf(t).rows(rows)
 }
+
+const namesOf = (t: ExportTarget) => (t.props.bundle as LoadedBundle | undefined)?.names ?? NO_NAMES
 
 export function csvWithHeader(t: ExportTarget, prov: Provenance, rows: Record<string, unknown>[]): string {
   const cols = rows.length ? Object.keys(rows[0]) : []
@@ -158,7 +166,7 @@ async function renderAs(t: ExportTarget, fmt: Format, s: ExportSettings): Promis
   const r = await spanAsync('export render', t.id, () => renderOffscreen(t, s))
   try {
     if (fmt === 'csv') return { name: name('csv'), data: enc(csvWithHeader(t, prov, csvRows(t, r))), mime: 'text/csv' }
-    if (fmt === 'svg') return { name: name('svg'), data: enc(compose(t, r, s, s.svgEmbedFont).svg), mime: 'image/svg+xml' }
+    if (fmt === 'svg') return { name: name('svg'), data: enc(withMetadata(compose(t, r, s, s.svgEmbedFont).svg, prov)), mime: 'image/svg+xml' }
     if (fmt === 'png') {
       const c = compose(t, r, s, true)
       return { name: name('png'), data: await spanAsync('export encode', 'png', () => svgToPng(c, s, prov)), mime: 'image/png' }
@@ -169,7 +177,7 @@ async function renderAs(t: ExportTarget, fmt: Format, s: ExportSettings): Promis
     }
     // TikZ: its own layout engine fits the labels, so the SVG fit-to-width check does not apply
     const { tikzZip } = await import('../tikz/zip')
-    return { name: name('zip').replace(/\.zip$/, '_tikz.zip'), data: tikzZip(t, r, resolveOptions(t.tikz, s.tikz), t.tikz, prov), mime: 'application/zip' }
+    return { name: name('zip').replace(/\.zip$/, '_tikz.zip'), data: tikzZip(t, r, resolveOptions(t.tikz, s.tikz), t.tikz, prov, namesOf(t)), mime: 'application/zip' }
   } finally {
     r.destroy()
   }

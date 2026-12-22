@@ -56,7 +56,7 @@ Open two or more bundles and choose **Compare**: provenance and configuration di
 objective by start, α / β of A against B (paired by position when both bundles have the same parameter order, else
 by name; parameters present in one run only are listed), the fit of the selected target (further open bundles
 overlaid) and the knockout effects of every edge. Warnings at the top name differences that mislead: loss versions
-(objectives of losses 5 and 6 differ between TFOpt 0.2.0 and 0.3.0), networks, and kinds of protein names. **Deltas (CSV)** and **Report (HTML)** download the comparison.
+(objectives of losses 5 and 6 differ between TFOpt 0.2.0 and 0.3.0), input files, networks, and kinds of protein names. **Deltas (CSV)** and **Report (HTML)** download the comparison.
 
 ## What-if
 

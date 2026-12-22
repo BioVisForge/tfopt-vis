@@ -39,10 +39,10 @@
     const delta = new Map<string, number>()
     for (let i = 0; i < ko.rows; i++) delta.set(`${KM[i]}\u0000${KT[i]}`, KD[i])
     const T = str(e, 'tf'), M = str(e, 'mrna'), A = num(e, 'alpha'), SA = num(e, 'signed_auc'), D = num(e, 'delta_auc'), S = num(e, 'sign'), W = num(e, 'weight')
-    const net = new Map<string, number>()
+    const net = new Map<string, number | null>() // null: not known (TFOpt had no edge table)
     if (tabs.ew) {
       const EM = str(tabs.ew, 'mrna'), ET = str(tabs.ew, 'tf'), NS = num(tabs.ew, 'network_sign')
-      EM.forEach((m, i) => net.set(`${m}\u0000${ET[i]}`, NS[i]))
+      EM.forEach((m, i) => net.set(`${m}\u0000${ET[i]}`, Number.isFinite(NS[i]) ? NS[i] : null))
     }
     return Array.from({ length: e.rows }, (_, i) => {
       const d = delta.get(`${M[i]}\u0000${T[i]}`) ?? D[i]
@@ -97,10 +97,11 @@
     report.rows = edges.map((x) => ({ tf: x.tf, mrna: x.mrna, alpha: x.alpha, signed_auc: Number.isFinite(x.signed_auc) ? x.signed_auc : null, delta_auc: Number.isFinite(x.delta_auc) ? x.delta_auc : null, mode, sign: Number.isFinite(x.sign) ? x.sign : null, weight: Number.isFinite(x.weight) ? x.weight : null, ...(tabs?.ew ? { sign_in_network: x.networkSign } : {}) }))
     const how = mode === 'contribution' ? 'sign of the signed contribution AUC, weight |signed AUC| (|α| when null) — network_edges as TFOpt writes it' : mode === 'knockout' ? 'sign and weight |ΔAUC| of the knockout (knockout_effects; |α| when null)' : 'weight |α|, colour the sign of the contribution'
     const signed = all.filter((x) => x.networkSign)
+    const known = all.filter((x) => x.networkSign !== null).length
     const differ = signed.filter((x) => Number.isFinite(x.contribSign) && x.contribSign !== 0 && Math.sign(x.contribSign) !== Math.sign(x.networkSign!)).length
     report.notes = [
       `TFs (left) → target mRNAs (right), ${edges.length} of ${all.length} edges after the filters. Mode ${mode}: ${how}. Width 1 + 5·w/max(w) (TFOpt), drawn in ${WIDTH_CLASSES.length} classes; green positive, red negative, grey no sign. Node size 12 + 2·log1p(degree) (network_nodes.degree, the whole network). Layout: two columns ordered by barycentres (deterministic). Selected TF and target ringed; click a node to select it.`,
-      ...(tabs?.ew ? [`Sign in network: the source network records a sign for ${signed.length} of ${all.length} edges (sign_in_network in the data; 0 = none recorded). The fit does not use it. The sign drawn here comes from the fitted contribution; it differs from the recorded one for ${differ} edge(s).`] : []),
+      ...(tabs?.ew && !known ? ['Sign in network: not known, the network’s edge table was not available when the bundle was written (sign_in_network is empty in the data).'] : tabs?.ew ? [`Sign in network: the source network records a sign for ${signed.length} of ${all.length} edges (sign_in_network in the data; 0 = none recorded). The fit does not use it. The sign of the fitted contribution differs from the recorded one for ${differ} edge(s).`] : []),
     ]
   })
 </script>

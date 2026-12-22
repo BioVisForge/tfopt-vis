@@ -12,11 +12,13 @@
   const units = $derived.by(() => {
     if (m.study) return Object.entries(m.study.layers).map(([name, x]) => {
       const l = x as Record<string, any>
-      return { name: `${name} (sheet ${l.sheet})`, unit: String(l.time_unit), kind: kind({ type: String(l.value_type), baseline: typeof l.baseline === 'number' ? l.baseline : null }), noReference: '' }
+      return { name: `${name} (sheet ${l.sheet})`, unit: String(l.time_unit), kind: kind({ type: String(l.value_type), baseline: typeof l.baseline === 'number' ? l.baseline : null }) }
     })
     if (!m.time || !m.values) return []
-    return (['input1', 'input3'] as const).map((k) => ({ name: k, unit: m.time![k].unit, kind: kind(m.values![k]), noReference: m.values![k].noReference.join(', ') }))
+    return (['input1', 'input3'] as const).map((k) => ({ name: k, unit: m.time![k].unit, kind: kind(m.values![k]) }))
   })
+  /** Rows without a reference value to divide by; identifiers.unresolved does not list them. */
+  const noReference = $derived(m.values ? (['input1', 'input3'] as const).map((name) => ({ name, ids: m.values![name].noReference })).filter((x) => x.ids.length) : [])
 </script>
 
 {#if m.study}
@@ -26,20 +28,21 @@
 {#if units.length}
   <h2>Units of the inputs</h2>
   <table class="tbl" data-testid="ov-units"><thead><tr><th scope="col">input</th><th scope="col">time unit</th><th scope="col">values</th></tr></thead>
-    <tbody>{#each units as u}<tr><th scope="row">{u.name}</th><td>{u.unit}</td><td>{u.kind}{u.noReference ? ` (no reference value: ${bundle.names.text(u.noReference)})` : ''}</td></tr>{/each}</tbody>
+    <tbody>{#each units as u}<tr><th scope="row">{u.name}</th><td>{u.unit}</td><td>{u.kind}</td></tr>{/each}</tbody>
   </table>
+  {#each noReference as x}<p class="s" data-testid="no-reference">Left out of {x.name} because the reference value is missing or not usable ({x.ids.length}): {bundle.names.text(x.ids.join(', '))}</p>{/each}
   <p class="s">As declared by the user. TFOpt fits and this viewer shows minutes and {m.values?.fittedScale === 'linear_fc' ? 'linear fold changes' : (m.values?.fittedScale ?? 'the fitted scale')}.</p>
 {/if}
 {#if net}
   <h2>Network</h2>
   <div data-testid="ov-network">
-    {#if limits.length}<p>{#each limits as l}<span class="limit" data-testid="network-limit">{l}</span> {/each}<span class="s">Repeated in every export.</span></p>{/if}
+    {#if limits.length}<p>{#each limits as l}<span class="limit" data-testid="network-limit">{l}</span> {/each}<span class="s">Repeated in every figure, CSV and report export.</span></p>{/if}
     <table class="tbl"><thead><tr><th scope="col">source</th><th scope="col">licence</th><th scope="col">score</th><th scope="col">edges used</th><th scope="col">left out</th></tr></thead>
       <tbody>{#each net.sources as x}<tr><th scope="row">{x.name}</th><td>{x.licence ?? '—'}</td><td>{x.scoreKind ?? '—'}</td><td>{x.edgesUsed ?? '—'}</td><td>{x.edgesLeftOut ?? '—'}</td></tr>{/each}</tbody>
     </table>
     <p class="s">Scores are not used as weights: α and β come from the fit.{net.signConflicts ? ` ${net.signConflicts} edge(s) have conflicting signs in the sources.` : ''}</p>
     <p class="s">Edges sha256 (the network’s identity) <code title={net.edgesSha256}>{net.edgesSha256.slice(0, 16)}…</code> · entity list sha256 <code title={net.inputSha256}>{net.inputSha256.slice(0, 16)}…</code> · {net.format}, {net.builder ?? 'builder not recorded'}</p>
-    <p class="s" data-testid="network-storage">{net.byReference ? 'Stored by reference: the network’s files and input4 are named by sha256 only. They are not in this bundle on purpose; ask the author of the run or build the network again.' : 'The network’s files are in the bundle (provenance/network/).'}</p>
+    <p class="s" data-testid="network-storage">{net.byReference ? 'Stored by reference: the network’s files and input4 are named by sha256 only. They are not in this bundle on purpose; ask the author of the run or build the network again.' : net.notCopied ? 'The network’s files are not in this bundle: they were missing or had changed when the bundle was written, so they are named by sha256 only.' : 'The network’s files are in the bundle (provenance/network/).'}</p>
   </div>
 {/if}
 

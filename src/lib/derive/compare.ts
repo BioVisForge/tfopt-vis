@@ -101,6 +101,18 @@ async function lossVersion(b: LoadedBundle): Promise<unknown> {
   return r ? (r.version ?? 1) : b.contract === '1.0' ? 1 : null
 }
 
+/**
+ * Inputs whose files differ. Runs of one schema version are compared by the files the model read; otherwise by the files
+ * as given, because TFOpt 0.3.0 rewrites its inputs. An input that one bundle does not name counts as different.
+ */
+export function differentInputs(A: LoadedBundle, B: LoadedBundle): string[] {
+  const same = A.names.empty === B.names.empty
+  const hashes = (b: LoadedBundle) => new Map((same || !b.meta.sourceInputs.length ? b.meta.inputs : b.meta.sourceInputs).map((i) => [i.name, i.sha256]))
+  const a = hashes(A), b = hashes(B)
+  // the network has its own warning when both bundles describe it
+  return ['input1', 'input3', ...(same && !(A.meta.network && B.meta.network) ? ['input4'] : [])].filter((n) => a.get(n) !== b.get(n))
+}
+
 export async function comparisonWarnings(A: LoadedBundle, B: LoadedBundle): Promise<string[]> {
   const out: string[] = []
   if (hasPenalty(Number(A.meta.config.loss_type)) && hasPenalty(Number(B.meta.config.loss_type))) {
@@ -108,6 +120,8 @@ export async function comparisonWarnings(A: LoadedBundle, B: LoadedBundle): Prom
     if (a !== b) out.push(`The objectives are not comparable: loss version ${a ?? 'not recorded'} in A, ${b ?? 'not recorded'} in B. TFOpt 0.3.0 (loss version 2) scales the β penalty of losses 5 and 6 by the variance of the observed series; earlier versions do not.`)
   }
   if (A.names.empty !== B.names.empty) out.push(`${A.names.empty ? 'B' : 'A'} names proteins by canonical id (bundle schema 1.1), ${A.names.empty ? 'A' : 'B'} by the names of its input files (1.0). Weights, targets and edges are paired by these names, so the same protein can appear as unpaired in both.`)
+  const files = differentInputs(A, B)
+  if (files.length) out.push(`The runs read different input files: ${files.join(', ')} (sha256 differs). A difference in fit or weights can come from the data.`)
   const na = A.meta.network, nb = B.meta.network
   if (na && nb && na.edgesSha256 !== nb.edgesSha256) out.push(`The runs were fitted on different networks (edges_sha256 differs)${na.inputSha256 === nb.inputSha256 ? ', although both networks were built from the same entity list' : ''}. A difference in weights can come from the network.`)
   return out

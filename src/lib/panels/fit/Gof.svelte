@@ -54,6 +54,6 @@
     <Brush bind:brush constrainToDomain stroke={false} />
   </Plot>
   <p class="legend">grey: identity · red dashed: ±1.96 SD · grey dotted: ±2.576 SD (SD of estimated − observed)</p>
-  <Selection ids={chosen.map((p) => `${p.key}@${p.time}`)} label="points in brush" name="gof_selection" />
+  <Selection {bundle} ids={chosen.map((p) => `${p.key}@${p.time}`)} label="points in brush" name="gof_selection" />
 {/if}
 <style>.legend { font-size: 0.75rem; color: var(--tov-ink-2); margin: 0; }</style>

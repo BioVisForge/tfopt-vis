@@ -10,6 +10,8 @@
   import { canResim, loadResim, type ResimBundle } from '../resim/load'
   import { runWhatIf, encodeScenario, decodeScenario, type WhatIfResult } from '../resim/whatif'
   import type { Edit } from '../resim/scenario'
+  import { hasPenalty } from '../resim/penalty'
+  import { csvMarks } from '../derive/provenance'
   import { LOSS_TYPES, type Transform } from '../resim/engine'
   import { startParams, type StartParam } from '../derive/starts'
   import { fmt, symlogTicks, current } from '../panels/common'
@@ -104,7 +106,7 @@
   const dmax = $derived(Math.max(1e-9, ...(result?.targets ?? []).map((x) => Math.abs(x.deltaAuc)).filter(Number.isFinite)))
   const changed = $derived([...(result?.targets ?? [])].sort((x, y) => Math.abs(y.deltaAuc) - Math.abs(x.deltaAuc)))
   function csv() {
-    download('whatif.csv', new Blob([`# tfopt-vis what-if on ${b?.meta.bundleId}${b?.verified ? '' : ' (UNVERIFIED)'}\n# edits: ${edits.map(describe).join('; ') || 'none'}; transform ${result?.transform}\n# delta_auc = AUC(baseline - scenario) over minutes (TFOpt's knockout sign)\n` + toCsv(names.rows(changed.map((s) => ({ mrna: s.mrna, baseline_auc: s.baselineAuc, scenario_auc: s.modifiedAuc, delta_auc: s.deltaAuc, delta_peak: s.deltaPeak, dominant_before: s.dominantBefore, dominant_after: s.dominantAfter, sum_alpha: s.sumAlpha }))))], { type: 'text/csv' }))
+    download('whatif.csv', new Blob([csvMarks(b) + `# tfopt-vis what-if on ${b?.meta.bundleId}${b?.verified ? '' : ' (UNVERIFIED)'}\n# edits: ${edits.map(describe).join('; ') || 'none'}; transform ${result?.transform}\n# delta_auc = AUC(baseline - scenario) over minutes (TFOpt's knockout sign)\n` + toCsv(names.rows(changed.map((s) => ({ mrna: s.mrna, baseline_auc: s.baselineAuc, scenario_auc: s.modifiedAuc, delta_auc: s.deltaAuc, delta_peak: s.deltaPeak, dominant_before: s.dominantBefore, dominant_after: s.dominantAfter, sum_alpha: s.sumAlpha }))))], { type: 'text/csv' }))
   }
 </script>
 
@@ -146,6 +148,7 @@
       <table class="tbl" data-testid="whatif-fit"><thead><tr><th></th><th scope="col">SSE</th><th scope="col">RMSE</th><th scope="col">R² (pooled, as TFOpt)</th><th scope="col">objective (loss {res.lossType}: {LOSS_TYPES[res.lossType] ?? '?'})</th><th scope="col">of which β regulariser</th></tr></thead>
         <tbody><tr><th scope="row">baseline</th><td>{fmt(result.fit.baseline.sse, 5)}</td><td>{fmt(result.fit.baseline.rmse, 4)}</td><td>{fmt(result.fit.baseline.r2, 4)}</td><td>{fmt(result.fit.baseline.objective.total, 5)}</td><td>{fmt(result.fit.baseline.objective.regularization, 3)}</td></tr>
         <tr><th scope="row">scenario</th><td>{fmt(result.fit.modified.sse, 5)}</td><td>{fmt(result.fit.modified.rmse, 4)}</td><td>{fmt(result.fit.modified.r2, 4)}</td><td>{fmt(result.fit.modified.objective.total, 5)}</td><td>{fmt(result.fit.modified.objective.regularization, 3)}</td></tr></tbody></table>
+      {#if hasPenalty(res.lossType) && res.penalty.scale !== null}<p class="dim" data-testid="whatif-scale">λ1 = λ2 = 1e-6; s = {fmt(res.penalty.scale, 4)}{res.penalty.lossVersion === 1 ? ' (loss version 1 does not scale the penalty)' : ', the penalty scale recorded in the bundle; edits do not change it'}.</p>{/if}
     {/if}
     <div class="two">
       <div data-figure="whatif-target">

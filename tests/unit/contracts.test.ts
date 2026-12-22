@@ -54,7 +54,12 @@ describe('contract and adapter', () => {
   it('reads a study, unmapped rows and a network stored by reference', () => {
     expect(applyContract(manifest('v1.1/synthetic-study')).meta.study).toMatchObject({ name: 'synthetic-study', condition: 'default' })
     expect(applyContract(manifest('v1.1/synthetic-l6')).meta.unresolved).toEqual([expect.objectContaining({ table: 'input3', input: 'NOT_MAPPED', status: 'unknown' })])
-    expect(applyContract(manifest('v1.1/synthetic-reference')).meta.network).toMatchObject({ byReference: true, noRedistribution: true })
+    expect(applyContract(manifest('v1.1/synthetic-reference')).meta.network).toMatchObject({ byReference: true, notCopied: false, noRedistribution: true })
+    // the same storage value when TFOpt could not find the network's files any more
+    const moved = manifest('v1.1/synthetic')
+    moved.network_provenance = { ...moved.network_provenance, storage: 'reference', manifest: null }
+    moved.warnings = [{ code: 'network_not_copied', message: 'the network is not available or changed since the run; referenced by sha256' }]
+    expect(applyContract(moved).meta.network).toMatchObject({ byReference: false, notCopied: true })
   })
   it('rejects invalid manifests with details', () => {
     const m = manifest()

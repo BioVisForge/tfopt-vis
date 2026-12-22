@@ -81,8 +81,10 @@ export interface NetworkMeta {
   sources: { name: string; licence: string | null; scoreKind: string | null; edgesUsed: number | null; edgesLeftOut: number | null }[]
   edgesUsed: number | null
   signConflicts: number | null
-  /** The network's files and input4 are named by sha256 only, not copied into the bundle. */
+  /** The network's files and input4 are left out on purpose (licence, or the study's choice): named by sha256 only. */
   byReference: boolean
+  /** The network's files are not in the bundle because TFOpt could not copy them (missing or changed since the run). */
+  notCopied: boolean
 }
 
 export interface InputTimes {

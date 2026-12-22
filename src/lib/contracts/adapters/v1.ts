@@ -36,6 +36,8 @@ export const adapterV1: VersionAdapter = {
     }))
     const p = m.producer ?? {}
     const net = rec(m.network_provenance), study = rec(m.study), signs = rec(m.weight_signs)
+    // storage "reference" has two causes; TFOpt names the deliberate one by this warning
+    const withheld = net?.licences?.no_redistribution === true || study?.network_storage === 'reference' || (m.warnings ?? []).some((w: any) => w.code === 'network_by_reference')
     return {
       schemaVersion: m.bundle_schema,
       adapter: this.id,
@@ -66,7 +68,7 @@ export const adapterV1: VersionAdapter = {
         sources: Object.entries(rec(net.sources) ?? {}).map(([name, x]) => ({
           name, licence: s((x as any)?.licence), scoreKind: s((x as any)?.score_kind), edgesUsed: n((x as any)?.edges_used), edgesLeftOut: n((x as any)?.edges_left_out),
         })),
-        edgesUsed: n(net.edges_used), signConflicts: n(net.sign_conflicts), byReference: net.storage === 'reference',
+        edgesUsed: n(net.edges_used), signConflicts: n(net.sign_conflicts), byReference: net.storage === 'reference' && withheld, notCopied: net.storage === 'reference' && !withheld,
       },
       unresolved: (rec(m.identifiers)?.unresolved ?? []).map((u: any) => ({ table: String(u.table), input: String(u.input), status: String(u.status), reason: String(u.reason) })),
       time: rec(m.time) && { input1: timesOf(m.time.input1), input3: timesOf(m.time.input3) },

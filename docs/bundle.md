@@ -73,16 +73,16 @@ panels that need them say so.
 |---|---|
 | `entities`, `edge_weights.target_gene` / `tf_gene` | `mrna` and `tf` hold UniProt accessions; text shows the gene symbol. No symbol: the id. A symbol shared by several ids: "symbol (id)". Joins, selection and URLs use ids. A TF that TFOpt excluded has no symbol in these tables, so its id is shown. |
 | `edge_weights.network_sign` | the sign recorded in the source network (0: none), as `sign_in_network` in the network panel's data. The fitted sign is separate. |
-| manifest `network_provenance` | Overview "Network"; licence limits are repeated in every export |
-| `storage = "reference"` | the network's files and `input4.csv` are left out on purpose, so excluded edges are not known |
+| manifest `network_provenance` | Overview "Network"; licence limits are repeated in every figure, CSV and report export |
+| `storage = "reference"` | on purpose (licence, or the study's choice; warning `network_by_reference`): the network's files and `input4.csv` are left out, so excluded edges are not known. Otherwise the files were missing or changed when the bundle was written, and the Overview says that. |
 | manifest `identifiers.unresolved` | "Not mapped" in Inputs & coverage |
-| manifest `time`, `values`, `study` | units and value types as declared. Tables stay in minutes and linear fold changes. |
+| manifest `time`, `values`, `study` | units and value types as declared. Tables stay in minutes and linear fold changes. Rows without a usable reference value are listed. |
 | manifest `source_inputs` | the files as given, beside `inputs`, the files as read |
 | manifest `weight_signs` | text of the α / β weights section |
 | `run_config.json` `loss` (or `diagnostics.json`) | `loss_version` and `penalty_scale` of the objective |
 
 TFOpt 0.2.0 and 0.3.0 can record absolute folder paths (`config`, `run_config.json`, logs). tfopt-vis shows the last part of
-such a setting, but the log is shown as it is.
+such a setting, but the log is shown as it is. TFOpt 0.3.1 records relative paths; its contract is the same 1.1.
 
 ## The model tfopt-vis recomputes
 

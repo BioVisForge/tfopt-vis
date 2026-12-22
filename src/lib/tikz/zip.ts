@@ -10,6 +10,7 @@ import { mathLabel, nameLabel } from './text'
 import type { PlotModel } from './model'
 import type { TikzOptions, TikzPreset } from './options'
 import { toCsv } from '../transforms/table'
+import { NO_NAMES, type Names } from '../model/names'
 
 /** Plain-data models of the plots a rendered panel drew. */
 export function modelsFrom(t: ExportTarget, r: Rendered): PlotModel[] {
@@ -49,7 +50,7 @@ export function parseSettings(text: string): Partial<TikzOptions> | null {
   }
 }
 
-export function tikzFiles(models: PlotModel[], t: Pick<ExportTarget, 'id' | 'title' | 'caption' | 'report'>, options: TikzOptions, preset: TikzPreset | undefined, prov: Provenance, rows: Record<string, unknown>[] = []): Record<string, string | Uint8Array> {
+export function tikzFiles(models: PlotModel[], t: Pick<ExportTarget, 'id' | 'title' | 'caption' | 'report'>, options: TikzOptions, preset: TikzPreset | undefined, prov: Provenance, rows: Record<string, unknown>[] = [], names: Names = NO_NAMES): Record<string, string | Uint8Array> {
   const stem = stemOf(t.id)
   const fig = buildFigure(models, options, preset, stem, t.title)
   const { layout, emitted, notes } = fig
@@ -98,14 +99,14 @@ In the text:
     'layout.json': JSON.stringify(layout),
     ...emitted.files,
   }
-  const data = t.report?.rows.length ? t.report.rows : rows
+  const data = names.rows(t.report?.rows.length ? t.report.rows : rows)
   if (data.length) files[`data/${stem}.csv`] = toCsv(data, Object.keys(data[0]))
   return files
 }
 
-export function tikzZip(t: ExportTarget, r: Rendered, options: TikzOptions, preset: TikzPreset | undefined, prov: Provenance): Uint8Array {
+export function tikzZip(t: ExportTarget, r: Rendered, options: TikzOptions, preset: TikzPreset | undefined, prov: Provenance, names: Names = NO_NAMES): Uint8Array {
   const files: Record<string, Uint8Array> = {}
-  for (const [k, v] of Object.entries(tikzFiles(modelsFrom(t, r), t, options, preset, prov, r.report.rows))) files[k] = typeof v === 'string' ? strToU8(v) : v
+  for (const [k, v] of Object.entries(tikzFiles(modelsFrom(t, r), t, options, preset, prov, r.report.rows, names))) files[k] = typeof v === 'string' ? strToU8(v) : v
   files['fonts/PKVSans-Regular.ttf'] = Uint8Array.from(atob(fontBase64.regular), (ch) => ch.charCodeAt(0))
   files['fonts/PKVSans-Bold.ttf'] = Uint8Array.from(atob(fontBase64.bold), (ch) => ch.charCodeAt(0))
   files['fonts/OFL.txt'] = strToU8(OFL_NOTE)

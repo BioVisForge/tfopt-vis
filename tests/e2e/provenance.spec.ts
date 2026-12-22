@@ -41,6 +41,16 @@ test('a network by reference is explained and its licence is in the exports', as
     const [d] = await Promise.all([page.waitForEvent('download'), card.locator(`[data-testid=export-${f}]`).click()])
     expect(readFileSync((await d.path())!, 'utf8')).toContain('no redistribution')
   }
+  // the CSV buttons outside the panel menu
+  await goSection(page, 'control')
+  await renderSectionPanels(page)
+  const save = async (click: Promise<void>) => readFileSync((await (await Promise.all([page.waitForEvent('download'), click]))[0].path())!, 'utf8')
+  const ko = await save(page.getByRole('button', { name: 'Download the selected cells (CSV)' }).click())
+  expect(ko).toContain('no redistribution')
+  expect(ko).toContain('tf,tf_gene,mrna,mrna_gene')
+  await goSection(page, 'whatif')
+  await expect(page.locator('[data-testid=whatif-scale]')).toContainText('penalty scale recorded')
+  expect(await save(page.click('[data-testid=whatif-csv]'))).toContain('no redistribution')
 })
 
 test('a study run shows its name, condition and sheets', async ({ page }) => {
@@ -56,7 +66,7 @@ test('comparing loss versions warns', async ({ page }) => {
   await openZip(page, 'synthetic-l2', 'v1.1/synthetic-l5')
   await waitVerified(page)
   await page.click('[data-testid=tab-compare]')
-  await expect(page.locator('[data-testid=compare-warning]')).toHaveCount(2, { timeout: 60_000 })
+  await expect(page.locator('[data-testid=compare-warning]')).toHaveCount(3, { timeout: 60_000 })
   await expect(page.locator('[data-testid=compare-warning]').first()).toContainText('not comparable')
 })
 

@@ -97,7 +97,7 @@
           </tbody>
         </table>
         <h4>Configuration differences ({cmp.configDiff.length})</h4>
-        {#if cmp.configDiff.length}<table class="tbl" data-testid="compare-config"><tbody>{#each cmp.configDiff as d}<tr><th scope="row">{d.key}</th><td>{d.a}</td><td>{d.b}</td></tr>{/each}</tbody></table>{:else}<p>None{cmp.sameConfig ? '' : ' (config_sha256 differs: it also covers folder names)'}.</p>{/if}
+        {#if cmp.configDiff.length}<table class="tbl" data-testid="compare-config"><tbody>{#each cmp.configDiff as d}<tr><th scope="row">{d.key}</th><td>{d.a}</td><td>{d.b}</td></tr>{/each}</tbody></table>{:else}<p>None{cmp.sameConfig ? '' : ' (config_sha256 differs: it also covers the folders of paths, which are not compared here)'}.</p>{/if}
       </section>
       <section class="box">
         <h3>Metrics (workbook Optimization Results)</h3>

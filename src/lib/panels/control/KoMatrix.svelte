@@ -4,6 +4,7 @@
   import { Plot, Cell } from '../../plot'
   import type { PanelProps } from '../types'
   import { koMatrix, koRows, KO_METRICS, SIGN_NOTE, type Ko, type KoMetric } from '../../derive/control-ko'
+  import { csvMarks } from '../../derive/provenance'
   import { download } from '../../export/figure'
   import { toCsv } from '../../transforms/table'
   import { app } from '../../ui/state.svelte'
@@ -26,7 +27,7 @@
   const data = $derived(cells.filter((c) => c.effect !== null))
   const lim = $derived(Math.max(1e-12, ...data.map((c) => Math.abs(c.effect!))))
   function downloadSelected() {
-    download(`knockout-matrix-${meta.column}.csv`, new Blob([toCsv(cells.filter((c) => c.selected).map((c) => ({ tf: c.tf, mrna: c.mrna, metric: meta.column, effect: c.effect })))], { type: 'text/csv' }))
+    download(`knockout-matrix-${meta.column}.csv`, new Blob([csvMarks(bundle) + toCsv(bundle.names.rows(cells.filter((c) => c.selected).map((c) => ({ tf: c.tf, mrna: c.mrna, metric: meta.column, effect: c.effect }))))], { type: 'text/csv' }))
   }
   $effect(() => {
     report.rows = cells.map((c) => ({ tf: c.tf, mrna: c.mrna, tf_order: c.tf_order, target_order: c.target_order, metric: meta.column, effect: c.effect, selected: c.selected }))
